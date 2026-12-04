@@ -211,6 +211,11 @@ def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
     assert re.findall(r"#[0-9a-fA-F]{3,8}\b", screen.replace(css_tokens, "")) == []  # 색은 :root 토큰에만 (#fff 같은 3자리도)
     assert "--up:#c8372d" in css_tokens and "--dn:#2f6fd0" in css_tokens
     assert re.findall(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u269F\u26A1-\u27BF\u2B00-\u2BFF\uFE0F]", screen) == []  # 컬러 이모지·컬러 표시 선택자 없음 (⚠ U+26A0·▲▼·화살표는 글자형이라 허용)
+    # 보기 편하게 (2026-12-05): 줄무늬 · 코인 칸 고정 · 강한 신호만 칸 채움 · 빈 값 비움 · 긴 설명 접기
+    for rule in ("#tb tr:nth-child(even){background:var(--zebra)}", "position:sticky;left:0", ".na{visibility:hidden}",
+                 "td:has(>.up.em:first-child){background:var(--upbg)}", "td:has(>.dn.em:first-child){background:var(--dnbg)}",
+                 ".freeze-banner:not(.open) .fb-note", "b.classList.toggle('open')"):
+        assert rule in screen, rule
 
 
 def test_max_kimp_cell_signs_and_bold_threshold() -> None:
@@ -219,11 +224,43 @@ def test_max_kimp_cell_signs_and_bold_threshold() -> None:
     assert fn is not None
     script = fn.group(0) + (
         "const assert=require('node:assert/strict');"
-        "assert.ok(maxKimp(null,5).includes('—'));assert.ok(maxKimp(0,5).includes('>-<'));"
+        "assert.ok(maxKimp(null,5).includes('\"na\">—'));assert.ok(maxKimp(0,5).includes('\"mu\">-<'));"  # 데이터 없음은 숨김, 0(없음 확인)은 흐리게 보임
         "assert.ok(maxKimp(5,5).includes('up em'));assert.ok(maxKimp(4,4).includes('up em'));"
-        "assert.ok(maxKimp(4.9,5).includes('\"up\"'));assert.ok(maxKimp(1.2,5).includes('\"mu\"'));"
+        "assert.ok(maxKimp(4.9,5).includes('\"up\"'));assert.ok(maxKimp(1.2,5).includes('>1.2%<')&&!maxKimp(1.2,5).includes('mu'));"  # 기준 미달 값도 진한 글씨 (회색 X)
         "assert.ok(maxKimp(-1.5,5).includes('\"dn\"')&&maxKimp(-1.5,5).includes('-1.5%'));"
     )
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+
+
+def test_render_keeps_dates_tooltips_and_low_scores() -> None:
+    """보기 편하게 (2026-12-05) 정보 손실 방지: 탭 공통 날짜는 개수 옆 한 번 (필터로 안 바뀜) · 다른 날짜 행만 배지 ·
+    행 주의 문구는 코인 칸 툴팁 · 50점 미만 점수와 '없음(-)' 은 흐리게 보임."""
+    html = INDEX.read_text(encoding="utf-8")
+    parts = [re.search(rf"function {n}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL) for n in ("known", "escapeHtml")]
+    parts += [re.search(rf"function {n}\(.*?\}}\n", html, re.DOTALL) for n in ("deltaCell", "revCell", "maxKimp")]
+    over = re.search(r"const OVER=.*?;\n", html)
+    assert all(parts) and over
+    render = html[html.index("function render(d)"):html.index("let sortKeys")]
+    script = over.group(0) + "".join(p.group(0) for p in parts) + render + """
+const assert=require('node:assert/strict');
+const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
+var document={getElementById:id=>els[id]};
+var isBase=true,isBase28=false,isBnb28=false,isAudit=false,isBsc=false;
+const opg={coin:'OPG',kor_name:'오픈',as_of:'2026-05-24',score:45,has_gap:false};
+const prompt={coin:'PROMPT',kor_name:'프롬프트',score:58,has_gap:true};
+var CUR=[opg,prompt,{coin:'AERO',score:null}];
+render([opg,prompt]);// BASE 27 처럼 탭 대부분이 날짜 없음 → 다른 날짜 행은 필터해도 배지 유지
+assert.ok(els.tb.html.includes('class="asof"')&&els.tb.html.includes('>05/24</span>'));
+assert.equal(els.cntL.textContent,'2개');
+assert.ok(els.tb.html.includes('<td title="3/31 실사 스냅샷이 아닌 2026-05-24'));
+assert.ok(els.tb.html.includes('<span class="mu">45</span>')&&els.tb.html.includes('<span class="mu">-</span>'));
+CUR=[opg,{...opg,coin:'UP'},prompt];
+render(CUR);// 대부분 같은 날짜 → 행 배지 대신 개수 옆에 한 번
+assert.equal((els.tb.html.match(/class="asof"/g)||[]).length,0);
+assert.equal(els.cntL.textContent,'3개 · 지표 05/24 기준');
+render([prompt]);// 화면에 그 날짜 행이 없으면 날짜 문구도 없음
+assert.equal(els.cntL.textContent,'1개');
+"""
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
 

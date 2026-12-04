@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>정기실사 암살픽 v2 | 전체 코인 + 갭전력</title>
 <style>
-:root{--bg:#f6f6f4;--card:#fff;--line:#e6e6e3;--line2:#d2d2cd;--head:#f7f7f5;--hover:#f1f1ee;--hl:#fbfaf3;--tx:#1f1f1f;--tx2:#5f5f5f;--tx3:#9a9a9a;--up:#c8372d;--dn:#2f6fd0}
+:root{--bg:#f6f6f4;--card:#fff;--line:#e6e6e3;--line2:#d2d2cd;--head:#f7f7f5;--hover:#efefe9;--hl:#fbf5df;--zebra:#fafaf8;--upbg:#fdecea;--dnbg:#e9f0fc;--tx:#1f1f1f;--tx2:#5f5f5f;--tx3:#9a9a9a;--up:#c8372d;--dn:#2f6fd0}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard',sans-serif;padding:20px;font-size:14px}
 .container{max-width:1750px;margin:0 auto}
@@ -12,11 +12,11 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard'
 .note{color:var(--tx2);font-size:12px;margin-top:6px}.note a{color:var(--tx);font-weight:600}
 .credit{color:var(--tx3);font-size:11px;margin-top:4px}
 .header-meta{text-align:right;font-size:12px;color:var(--tx3);line-height:1.7}.header-meta b{color:var(--tx)}
-.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
-.stat{background:var(--card);border-radius:8px;padding:12px;border:1px solid var(--line)}
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;margin-bottom:10px}
+.stat{background:var(--card);border-radius:8px;padding:6px 10px;border:1px solid var(--line);display:flex;align-items:baseline;gap:8px}
 .stat-label{font-size:11px;color:var(--tx3)}
-.stat-val{font-size:20px;font-weight:700;margin-top:2px}
-.stat-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.stat-val{font-size:17px;font-weight:700}
+.stat-sub{font-size:11px;color:var(--tx3)}
 .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
 .filters label{font-size:12px;color:var(--tx2)}
 .filters select{background:var(--card);border:1px solid var(--line2);color:var(--tx);padding:5px 8px;border-radius:5px;font-size:12px}
@@ -25,16 +25,18 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard'
 .count{font-size:13px;color:var(--tx2);margin-left:6px}
 table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px}
 thead{background:var(--head);position:sticky;top:0;z-index:10}
-th{padding:8px 7px;font-size:12px;font-weight:600;color:var(--tx2);text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
-th:hover{color:var(--tx)}th.r,td.r{text-align:right}th.c,td.c{text-align:center}
+th{padding:8px 7px;font-size:12.5px;font-weight:600;color:var(--tx);text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+th.r,td.r{text-align:right}th.c,td.c{text-align:center}
 th small{display:block;font-size:11px;font-weight:400;color:var(--tx3)}
-#grpRow th,#grpRow th:hover{padding:7px 7px 0;font-size:11px;color:var(--tx3);cursor:default}
+#grpRow th{padding:7px 7px 0;font-size:11px;color:var(--tx3);cursor:default}
 #colRow th{box-shadow:inset 0 -1px 0 var(--line2)}
-td{padding:7px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
-tbody tr:hover{background:var(--hover)}tr.hl{background:var(--hl)}
+td{padding:6px 7px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+#tb tr{background:var(--card)}#tb tr:nth-child(even){background:var(--zebra)}#tb tr.hl{background:var(--hl)}#tb tr:hover{background:var(--hover)}
+#tb td:nth-child(2),#colRow th:nth-child(2){position:sticky;left:0;z-index:2;background:inherit;box-shadow:1px 0 0 var(--line2)}#colRow th:nth-child(2){background:var(--head);z-index:11}
+td:has(>.up.em:first-child){background:var(--upbg)}td:has(>.dn.em:first-child){background:var(--dnbg)}
 .coin{font-weight:700;font-size:13px}
 .rank{color:var(--tx3);font-size:12px}
-.em{font-weight:700}.mu{color:var(--tx2)}.na{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+.em{font-weight:700}.mu{color:var(--tx3)}.na{visibility:hidden}.up{color:var(--up)}.dn{color:var(--dn)}
 .ex{color:var(--tx2);font-size:11px}.pre{font-size:12px}
 .legend{display:flex;gap:4px 16px;margin-bottom:8px;font-size:12px;color:var(--tx2);flex-wrap:wrap}
 .footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3);text-align:center;line-height:1.6}
@@ -43,11 +45,13 @@ tbody tr:hover{background:var(--hover)}tr.hl{background:var(--hl)}
 .tab{padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px}
 .tab.active{color:var(--tx);border-bottom-color:var(--tx)}
 .tab:hover{color:var(--tx)}
-.freeze-banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--tx);border-radius:6px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}
+.freeze-banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--tx);border-radius:6px;padding:9px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}
 .fb-note{display:inline-block;color:var(--tx2);font-size:13px;margin-left:6px;line-height:1.75}
-.live-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.freeze-banner:not(.open) .fb-note,.freeze-banner:not(.open)>br{display:none}
+.fb-more{margin-left:8px;padding:0;border:0;border-bottom:1px dotted var(--tx3);background:none;color:var(--tx2);font-size:12px;cursor:pointer}
+.live-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 14px;margin-bottom:10px;font-size:14px}
 .live-box b{font-size:16px}.lb-sub{color:var(--tx2);font-size:12px;margin-left:6px}
-td .kn{display:block;margin-top:1px;color:var(--tx3);font-size:11px;font-weight:400}
+td .kn{margin-left:6px;color:var(--tx3);font-size:11px;font-weight:400}
 td .asof,td .lst{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid var(--line2);border-radius:3px;color:var(--tx2);font-size:10px;font-weight:600;vertical-align:middle}
 td .asof{cursor:help}
 .gs{border-left:1px solid var(--line2)}
@@ -94,11 +98,11 @@ td .asof{cursor:help}
 <div class="live-box" id="liveBoxBnb28"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div class="stats">
-<div class="stat"><div class="stat-label">총 코인</div><div class="stat-val" id="s0">450</div><div class="stat-sub">분석 대상</div></div>
-<div class="stat"><div class="stat-label">갭전력 있음</div><div class="stat-val" id="s1">375</div><div class="stat-sub">과거 2%+ 갭 발생</div></div>
-<div class="stat"><div class="stat-label">갭전력 없음</div><div class="stat-val" id="s2">75</div><div class="stat-sub">과거 갭 이력 없음</div></div>
-<div class="stat"><div class="stat-label">고위험 60+</div><div class="stat-val" id="s3">102</div><div class="stat-sub">즉시 주시</div></div>
-<div class="stat"><div class="stat-label">빗썸비중 80%+</div><div class="stat-val" id="s4">16</div><div class="stat-sub">유통량 대부분 빗썸</div></div>
+<div class="stat" title="분석 대상"><div class="stat-label">총 코인</div><div class="stat-val" id="s0">450</div></div>
+<div class="stat" title="과거 2%+ 갭 발생"><div class="stat-label">갭전력 있음</div><div class="stat-val" id="s1">375</div></div>
+<div class="stat" title="과거 갭 이력 없음"><div class="stat-label">갭전력 없음</div><div class="stat-val" id="s2">75</div></div>
+<div class="stat" title="즉시 주시"><div class="stat-label">고위험 60+</div><div class="stat-val" id="s3">102</div></div>
+<div class="stat" title="유통량 대부분 빗썸"><div class="stat-label">빗썸비중 80%+</div><div class="stat-val" id="s4">16</div></div>
 <div class="stat"><div class="stat-label">최고 빗썸비중</div><div class="stat-val" id="s5">99.4%</div><div class="stat-sub" id="s5b">GRACY</div></div>
 <div class="stat"><div class="stat-label">최고 점수</div><div class="stat-val" id="s6">80</div><div class="stat-sub" id="s6b">ZORA</div></div>
 </div>
@@ -175,52 +179,53 @@ const OVER='CoinGecko 유통량이 실제보다 작게 잡혀 100% 초과 — �
 function deltaCell(v,mx,tm,src,pre,preTm,cls){
 if(!known(v))return '<td class="r '+(cls||'aud')+'"><span class="na">—</span></td>';
 const tip='중지 중 최대 김프 '+(known(mx)?mx.toFixed(1):'?')+'% @'+(tm||'?')+' · 해외 기준가 '+(src||'?');
-const c=v>=5?'up em':v>=3?'up':v<0?'dn':'mu';
+const c=v>=5?'up em':v>=3?'up':v<0?'dn':'';
 const preTip=known(pre)?' · 중지 직전 3h 최대 김프 Δ '+(pre>0?'+':'')+pre.toFixed(1)+'%p @'+(preTm||'?'):'';
 const preMark=known(pre)&&pre>=5?' <span class="up em pre">직전+'+pre.toFixed(0)+'</span>':'';
 return '<td class="r '+(cls||'aud')+'" title="'+escapeHtml(tip+preTip)+'"><span class="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span>'+preMark+'</td>';}
 function revCell(v,mn,tm,src,cls){
 if(!known(v))return '<td class="r '+(cls||'aud')+'"><span class="na">—</span></td>';
 const tip='중지 중 최저 (국내 현물 − 해외 무기한) '+(known(mn)?mn.toFixed(1):'?')+'% @'+(tm||'?')+' · 무기한 '+String(src||'?').replace('_perp','')+' · 직전 24h 평균 대비 '+v.toFixed(1)+'%p';
-const c=v<=-5?'dn em':v<=-3?'dn':'mu';
+const c=v<=-5?'dn em':v<=-3?'dn':'';
 return '<td class="r '+(cls||'aud')+'" title="'+escapeHtml(tip)+'"><span class="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span></td>';}
-function maxKimp(v,hi){return v==null?'<span class="na">—</span>':v===0?'<span class="na">-</span>':'<span class="'+(v>=hi?'up em':v>=2?'up':v>0?'mu':'dn')+'">'+v.toFixed(1)+'%</span>'}
+function maxKimp(v,hi){return v==null?'<span class="na">—</span>':v===0?'<span class="mu">-</span>':'<span class="'+(v>=hi?'up em':v>=2?'up':v>0?'':'dn')+'">'+v.toFixed(1)+'%</span>'}
 function render(d){const t=document.getElementById('tb');t.replaceChildren();
 const rowsHtml=[];
+const asofN={};CUR.forEach(r=>{asofN[r.as_of||'']=(asofN[r.as_of||'']||0)+1});const common=Object.keys(asofN).sort((a,b)=>asofN[b]-asofN[a])[0]||'';// 탭 전체(필터 전) 대부분의 날짜 → 행 배지 대신 개수 옆에 한 번 (필터로 바뀌지 않게)
 d.forEach((r,i)=>{
-const sc=known(r.score)&&r.score>=60?'em':known(r.score)&&r.score>=50?'':'na';
+const sc=!known(r.score)?'na':r.score>=60?'em':r.score>=50?'':'mu';
 const ml=!known(r.mc)?'—':r.mc<=0?'-':r.mc_fmt;
-const dc=r.dep_change,dcH=!known(dc)?'<span class="na">—</span>':'<span class="'+(dc>0?'up':dc<0?'dn':'mu')+(Math.abs(dc)>=5?' em':'')+'">'+(dc>0?'+':'')+dc.toFixed(2)+'%</span>';
+const dc=r.dep_change,dcH=!known(dc)?'<span class="na">—</span>':'<span class="'+(dc>0?'up':dc<0?'dn':'')+(Math.abs(dc)>=5?' em':'')+'">'+(dc>0?'+':'')+dc.toFixed(2)+'%</span>';
 const pn=r.perp_n,pfH=!known(pn)?'<span class="na">—</span>':pn===0?'<span class="up em">없음</span>':'<span class="ex">'+escapeHtml(r.perp_ex)+'</span>';
 const n=r.net_deposit;const ns=!known(n)?'—':n>0?'+'+n.toLocaleString():n.toLocaleString();const nc=known(n)&&n>0?'up':known(n)&&n<0?'dn':'';
 const hl=known(r.score)&&r.score>=55?' hl':'';
-const gapH=r.has_gap==null?'<span class="na">—</span>':r.has_gap?'O':'<span class="na">-</span>';
+const gapH=r.has_gap==null?'<span class="na">—</span>':r.has_gap?'O':'<span class="mu">-</span>';
 const brv=known(r.bithumb_ratio)?(r.bithumb_ratio*100).toFixed(1):null;
-const br=!(known(r.bithumb_ratio)&&r.bithumb_ratio>0)?'<span class="na">—</span>':'<span class="'+(brv>=50?'em':brv>=30?'':'mu')+'"'+(r.bithumb_ratio>1?' title="'+OVER+'"':'')+'>'+brv+'%'+(r.bithumb_ratio>1?'⚠':'')+'</span>';
+const br=!(known(r.bithumb_ratio)&&r.bithumb_ratio>0)?'<span class="na">—</span>':'<span class="'+(brv>=50?'em':'')+'"'+(r.bithumb_ratio>1?' title="'+OVER+'"':'')+'>'+brv+'%'+(r.bithumb_ratio>1?'⚠':'')+'</span>';
 const upv=known(r.upbit_ratio)?(r.upbit_ratio*100).toFixed(1):null;
 const upTip=r.upbit_ratio>1?OVER:known(r.upbit_value)?'업비트 고객 위탁 약 '+Math.round(r.upbit_value/1e8).toLocaleString()+'억원 (7/1 수량 × 현재가)':'';
-const up=upv==null?'<span class="na">—</span>':'<span class="'+(upv>=50?'em':upv>=30?'':'mu')+'"'+(upTip?' title="'+escapeHtml(upTip)+'"':'')+'>'+upv+'%'+(r.upbit_ratio>1?'⚠':'')+'</span>';
+const up=upv==null?'<span class="na">—</span>':'<span class="'+(upv>=50?'em':'')+'"'+(upTip?' title="'+escapeHtml(upTip)+'"':'')+'>'+upv+'%'+(r.upbit_ratio>1?'⚠':'')+'</span>';
 const lst=isAudit?(r.on_bithumb?'<span class="lst">빗</span>':'')+(r.on_upbit?'<span class="lst"'+(r.upbit_symbol&&r.upbit_symbol!==r.coin?' title="업비트 심볼 '+escapeHtml(r.upbit_symbol)+'"':'')+'>업</span>':''):'';
-const ir=r.iv_mc_ratio,rt=!known(ir)?'<span class="na">—</span>':ir>0?'<span class="'+(ir>=5?'em':ir>=1?'':'mu')+'">'+ir+'%</span>':'<span class="na">-</span>';
-const note=r.data_note||('3/31 실사 스냅샷이 아닌 '+r.as_of+' 빗썸 내부 API 기준 (시점 혼합 주의)');
+const ir=r.iv_mc_ratio,rt=!known(ir)?'<span class="na">—</span>':ir>0?'<span class="'+(ir>=5?'em':'')+'">'+ir+'%</span>':'<span class="mu">-</span>';
+const note=r.data_note||(r.as_of?'3/31 실사 스냅샷이 아닌 '+r.as_of+' 빗썸 내부 API 기준 (시점 혼합 주의)':'');
 const safeCoin=escapeHtml(r.coin),safeName=escapeHtml(r.kor_name||''),safeMc=escapeHtml(ml),safeIv=escapeHtml(r.iv_fmt);
-let asof=r.as_of?'<span class="asof" title="'+escapeHtml(note)+'">'+escapeHtml(r.as_of.slice(5).replace('-','/'))+'</span>':r.live_status==='missing'?'<span class="asof" title="현재 지표 누락 · data_bnb28 source_errors 참조">⚠ 누락</span>':'';
+let asof=r.as_of&&r.as_of!==common?'<span class="asof" title="'+escapeHtml(note)+'">'+escapeHtml(r.as_of.slice(5).replace('-','/'))+'</span>':r.live_status==='missing'?'<span class="asof" title="현재 지표 누락 · data_bnb28 source_errors 참조">⚠ 누락</span>':'';
 rowsHtml.push('<tr class="'+hl+'"><td class="c rank">'+(i+1)+'</td>'+
-'<td><span class="coin">'+safeCoin+'</span>'+lst+((isBase||isBase28||isBnb28||isAudit||isBsc)&&r.kor_name?'<span class="kn">'+safeName+'</span>':'')+asof+'</td>'+
+'<td'+(note?' title="'+escapeHtml(note)+'"':'')+'><span class="coin">'+safeCoin+'</span>'+lst+((isBase||isBase28||isBnb28||isAudit||isBsc)&&r.kor_name?'<span class="kn">'+safeName+'</span>':'')+asof+'</td>'+
 '<td class="c bsc" title="'+escapeHtml(r.perp_note||'')+'">'+pfH+'</td>'+
 '<td class="c"><span class="'+sc+'">'+(known(r.score)?r.score:'—')+'</span></td>'+
 '<td class="c">'+gapH+'</td>'+
 '<td class="r">'+br+'</td>'+
 '<td class="r aud">'+up+'</td>'+
 '<td class="r">'+rt+'</td>'+
-'<td class="r'+(r.mc>0&&r.mc<30e6?' em':'')+'">'+safeMc+'</td>'+
-'<td class="r">'+safeIv+'</td>'+
+'<td class="r'+(r.mc>0&&r.mc<30e6?' em':'')+'">'+(r.mc>0?safeMc:'<span class="'+(known(r.mc)?'mu':'na')+'">'+safeMc+'</span>')+'</td>'+
+'<td class="r">'+(r.iv_fmt==='—'?'<span class="na">—</span>':safeIv)+'</td>'+
 '<td class="r bsc">'+dcH+'</td>'+
-'<td class="r">'+(known(r.holders)?r.holders.toLocaleString():'—')+'</td>'+
-'<td class="c'+(r.hold_pct>=40?' em':'')+'">'+(known(r.hold_pct)?r.hold_pct+'%':'—')+'</td>'+
-'<td class="c'+(r.trade_pct>=55?' em':'')+'">'+(known(r.trade_pct)?r.trade_pct+'%':'—')+'</td>'+
-'<td class="r">'+(r.gap_days==null?'—':r.gap_days>0?r.gap_days+'일':'-')+'</td>'+
-'<td class="r">'+(r.avg_gap==null?'—':r.avg_gap!==0?r.avg_gap.toFixed(1)+'%':'-')+'</td>'+
+'<td class="r">'+(known(r.holders)?r.holders.toLocaleString():'<span class="na">—</span>')+'</td>'+
+'<td class="c'+(r.hold_pct>=40?' em':'')+'">'+(known(r.hold_pct)?r.hold_pct+'%':'<span class="na">—</span>')+'</td>'+
+'<td class="c'+(r.trade_pct>=55?' em':'')+'">'+(known(r.trade_pct)?r.trade_pct+'%':'<span class="na">—</span>')+'</td>'+
+'<td class="r">'+(r.gap_days==null?'<span class="na">—</span>':r.gap_days>0?r.gap_days+'일':'<span class="mu">-</span>')+'</td>'+
+'<td class="r">'+(r.avg_gap==null?'<span class="na">—</span>':r.avg_gap!==0?r.avg_gap.toFixed(1)+'%':'<span class="mu">-</span>')+'</td>'+
 '<td class="r">'+maxKimp(r.prev_0930,5)+'</td>'+
 '<td class="r">'+maxKimp(r.prev_max,5)+'</td>'+
 deltaCell(r.a0331_bt,r.a0331_bt_max,r.a0331_bt_time,r.a0331_bt_src)+
@@ -238,9 +243,9 @@ revCell(r.revbsc0428,r.revbsc0428_min,r.revbsc0428_time,r.revbsc0428_src,'bsc')+
 deltaCell(r.bsc0825,r.bsc0825_max,r.bsc0825_time,r.bsc0825_src,r.bsc0825_pre,r.bsc0825_pre_time,'bsc')+
 revCell(r.revbsc0825,r.revbsc0825_min,r.revbsc0825_time,r.revbsc0825_src,'bsc')+
 '<td class="r nonaud"'+(r.freeze_0528!=null?' title="확실히 막힌 8h(5/28 19시~5/29 03시) 종가 최고김프 '+r.freeze_0528.toFixed(1)+'%. 재개일(5/29) 포함 시 '+(r.freeze_0528_f!=null?r.freeze_0528_f.toFixed(1):'?')+'%. baseline 대비 Δ'+(r.freeze_0528_d!=null?r.freeze_0528_d.toFixed(1):'?')+'%p"':'')+'>'+maxKimp(r.freeze_0528,4)+'</td>'+
-'<td class="r '+nc+'">'+ns+'</td></tr>')});
+'<td class="r '+nc+'">'+(known(n)?ns:'<span class="na">—</span>')+'</td></tr>')});
 t.insertAdjacentHTML('beforeend',rowsHtml.join(''));
-document.getElementById('cntL').textContent=d.length+'개';}
+document.getElementById('cntL').textContent=d.length+'개'+(common&&d.some(r=>r.as_of===common)?' · 지표 '+common.slice(5).replace('-','/')+' 기준':'');}
 let sortKeys=[{key:'score',dir:-1}];
 function sortBy(e,k){
 const ev=e&&(e.shiftKey||e.metaKey);
@@ -343,5 +348,6 @@ document.getElementById('allInfo').style.display=(w==='all')?'block':'none';
 document.getElementById('subTitle').textContent=isBsc?'빗썸 BNB Smart Chain 입출금중지 33종 대비 | 2026.12.08(화) 09:00 KST 시작 · 지난 두 번 4/28 09~17시 · 8/25 09~16시':isAudit?'빗썸·업비트 정기실사(9/30) 대비 · 빗썸 17시~03시 · 업비트 20시~08시 · '+D_AUDIT0930.length+'종':isBase?'빗썸 BASE 네트워크 입출금중지 27종 | 2026.05.28(목) 19:00 KST 시작':(isBase28?'빗썸 BASE 네트워크 입출금중지 28종 | 2026.06.25(목) 19:00 KST 시작':(isBnb28?'빗썸 BNB Smart Chain 입출금중지 28종 | 2026.08.25(화) 09:00 KST 시작':'빗썸 정기실사(6/30 17시) 대비 · 전체 439종 · 데이터 6/30 실시간 갱신'));
 if(isBase)liveFreeze('base');if(isBase28)liveFreeze('base28');if(isBnb28)liveFreeze('bnb28');if(isAudit)liveFreeze('audit');if(isBsc)liveFreeze('bsc1208');
 buildGroups();renderStats(CUR);resetFilter();}
+document.querySelectorAll('.freeze-banner').forEach(b=>{const btn=document.createElement('button');btn.className='fb-more';btn.textContent='자세히 ▾';btn.onclick=()=>{btn.textContent=b.classList.toggle('open')?'접기 ▴':'자세히 ▾'};b.append(btn)});// 긴 설명은 접어 두고 표를 첫 화면에
 switchTab('bsc1208');
 </script></body></html>
