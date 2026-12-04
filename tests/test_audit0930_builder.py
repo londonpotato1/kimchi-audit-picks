@@ -255,13 +255,13 @@ def embedded_rows() -> list[dict]:
     return json.loads(match.group(1))
 
 
-def test_index_audit_tab_is_default_and_wired() -> None:
+def test_index_audit_tab_is_wired() -> None:
     html = INDEX.read_text(encoding="utf-8")
     rows = embedded_rows()
     coins = [r["coin"] for r in rows]
 
     assert 'id="tabAudit"' in html and 'id="auditInfo"' in html and 'id="liveBoxAudit"' in html
-    assert "switchTab('audit0930');" in html
+    assert "onclick=\"switchTab('audit0930')\"" in html  # 기본 탭은 2026-12-04 부터 12/8 BSC 탭
     assert "isAudit=(w==='audit0930')" in html and "if(isAudit)liveFreeze('audit')" in html
     assert len(coins) == len(set(coins))
     assert not any(r["stable"] for r in rows)
@@ -275,10 +275,10 @@ def test_index_audit_tab_is_default_and_wired() -> None:
     assert html.count("deltaCell(r.a0630_") == 2 and html.count("deltaCell(r.a0331_") == 1
     assert html.count("deltaCell(r.a0930_") == 2
     assert html.count("revCell(r.rev0630_") == 2 and html.count("revCell(r.rev0930_") == 2
-    assert "k.startsWith('rev')?1:-1" in html  # 역현선 첫 클릭 = 음수 큰 순
+    assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 역현선 첫 클릭 = 음수 큰 순
     assert "'<td class=\"r aud\">'+up+'</td>'" in html
-    # 9/30 탭 기본 = 시총 작은 순 (3/31·6/30 백테스트에서 가장 안정)
-    assert "if(isAudit)document.getElementById('fSort').value='mc';" in html
+    # 9/30·12/8 BSC 탭 기본 = 시총 작은 순 (3/31·6/30 백테스트에서 가장 안정)
+    assert "const byMc=isAudit||isBsc;if(byMc)document.getElementById('fSort').value='mc';" in html
     assert "t.innerHTML+=" not in html  # 행마다 표 전체 재파싱 → 476행 6.4초 (2026-09-29 실측)
     assert "rowsHtml.join('')" in html
 

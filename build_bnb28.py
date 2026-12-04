@@ -45,6 +45,8 @@ class FetchResult:
     errors: dict[str, str]
     fetched_at: str
     suspended: dict[str, "SuspendedData"] | None = None
+    # 빗썸 내부 유통량 전일 대비 변화율 (%) — accumulation 응답의 depositChangeRate
+    deposit_change: dict[str, float] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -252,8 +254,10 @@ def build_rows(
     return rows
 
 
-def fetch_markets() -> tuple[dict[str, dict[str, live.JsonValue]], str | None]:
-    ids = ",".join(parse.quote(GECKO_ID[symbol]) for symbol in OFFICIAL_SYMBOLS)
+def fetch_markets(
+    symbols: list[str] = OFFICIAL_SYMBOLS, gecko_id: dict[str, str] = GECKO_ID
+) -> tuple[dict[str, dict[str, live.JsonValue]], str | None]:
+    ids = ",".join(parse.quote(gecko_id[symbol]) for symbol in symbols)
     try:
         url = f"{live.CG}/coins/markets?vs_currency=usd&ids={ids}&per_page=250&page=1"
         payload = live.fetch_json(url, "CoinGecko BNB28", 2)
@@ -267,23 +271,26 @@ def fetch_markets() -> tuple[dict[str, dict[str, live.JsonValue]], str | None]:
         return {}, str(exc)
 
 
-def fetch_current() -> FetchResult:
+def fetch_current(
+    symbols: list[str] = OFFICIAL_SYMBOLS, gecko_id: dict[str, str] = GECKO_ID
+) -> FetchResult:
     fetched_at = datetime.now(UTC).astimezone().isoformat(timespec="seconds")
     errors: dict[str, str] = {}
     try:
-        coin_states = live.fetch_coin_states(OFFICIAL_SYMBOLS)
+        coin_states = live.fetch_coin_states(symbols)
         coin_types = {symbol: state[0] for symbol, state in coin_states.items()}
         tickers = live.fetch_observer_tickers()
         fx_usd_krw: float | None = live.fetch_fx_usd_krw()
     except live.LiveSourceError as exc:
-        errors = {symbol: f"Bithumb: {exc}" for symbol in OFFICIAL_SYMBOLS}
+        errors = {symbol: f"Bithumb: {exc}" for symbol in symbols}
         return FetchResult({}, None, errors, fetched_at)
-    markets, market_error = fetch_markets()
+    markets, market_error = fetch_markets(symbols, gecko_id)
     metrics: dict[str, live.LiveMetric] = {}
     suspended: dict[str, SuspendedData] = {}
-    for symbol in OFFICIAL_SYMBOLS:
+    change: dict[str, float] = {}
+    for symbol in symbols:
         ticker = tickers.get(coin_types[symbol])
-        market = markets.get(GECKO_ID[symbol])
+        market = markets.get(gecko_id[symbol])
         if ticker is None and market is not None and not coin_states[symbol][1]:
             # intro isLive=false 확정 거래지원종료 — 내부지표 + CoinGecko로 부분 보강.
             # isLive=true인데 ticker만 없으면 observer 일시 누락이므로 아래 누락 경로 유지.
@@ -327,7 +334,12 @@ def fetch_current() -> FetchResult:
             )
         except (live.LiveSourceError, ValueError) as exc:
             errors[symbol] = str(exc)
-    return FetchResult(metrics, fx_usd_krw, errors, fetched_at, suspended)
+            continue
+        try:  # 변화율은 보조 지표 — 형식이 어긋나도 나머지 지표는 살림 (칸만 비움)
+            change[symbol] = live.number_value(acc.get("depositChangeRate"), symbol)
+        except live.LiveSourceError:
+            pass
+    return FetchResult(metrics, fx_usd_krw, errors, fetched_at, suspended, change)
 
 
 def fetch_suspended(

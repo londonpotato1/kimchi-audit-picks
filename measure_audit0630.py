@@ -4,6 +4,8 @@
 # dependencies = []
 # ///
 """정기실사 입출금 중지 구간 김프 실측 — 빗썸·업비트 각각. `--event=0630`(기본) / `--event=0331` / `--event=0930`.
+`--event=0428` / `--event=0825`: 빗썸 BNB Smart Chain 입출금 중지 (빗썸만). 빗썸 전 종목을 같은 구간에 재므로
+BSC 가 아닌 종목(입출금 열림)이 같은 시간대 대조군이 된다.
 
 김프(%) = 국내 KRW 15분봉 종가 / (해외 USDT 15분봉 종가 × 같은 거래소 USDT/KRW 15분봉 종가) × 100 − 100
 - 15분봉 종가 (2026-10-01 1시간봉에서 전환 — 1시간 안에 꺼지는 급등·급락을 1시간 종가가 놓침:
@@ -47,6 +49,10 @@ AUDITS = {
     # 빗썸 공지 1652422 17:00~03:00 · 업비트 공지 6090 20:00~08:00 예정, 05:15 재개 완료
     "0331": {"bithumb": (dt.datetime(2026, 3, 31, 17, tzinfo=KST), dt.datetime(2026, 4, 1, 3, tzinfo=KST)),
              "upbit": (dt.datetime(2026, 3, 31, 20, tzinfo=KST), dt.datetime(2026, 4, 1, 4, tzinfo=KST))},
+    # 빗썸 BSC 25종 공지 1652724 09:00~17:10 재개 (17:00 캔들은 재개가 섞여 제외)
+    "0428": {"bithumb": (dt.datetime(2026, 4, 28, 9, tzinfo=KST), dt.datetime(2026, 4, 28, 17, tzinfo=KST))},
+    # 빗썸 BSC 28종 공지 1654569 09:00~16:00 재개
+    "0825": {"bithumb": (dt.datetime(2026, 8, 25, 9, tzinfo=KST), dt.datetime(2026, 8, 25, 16, tzinfo=KST))},
 }
 if "--event" in sys.argv:  # 띄어 쓰면 조용히 기본값(0630)으로 돌아 그 결과 파일을 건드리게 됨
     raise SystemExit("--event=0331 처럼 = 로 붙여 쓰세요")
@@ -183,10 +189,10 @@ def main() -> None:
     sources = ("binance_perp", "bybit_perp", "gate_perp") if FUTURES else ("binance", "gate", "bybit")
     fetchers = {"binance": binance, "gate": gate, "bybit": bybit, "binance_perp": binance_perp, "bybit_perp": bybit_perp,
                 "gate_perp": gate_perp}
-    targets = {
-        "bithumb": sorted((set(krw_markets("https://api.bithumb.com")) | {r["coin"] for r in before}) - {"USDT"}),
-        "upbit": sorted(set(krw_markets("https://api.upbit.com")) - {"USDT"}),
-    }
+    # 빗썸은 그 뒤 상장폐지된 종목도 스냅샷에서 더함 (BSC 이벤트는 업비트 키 없음)
+    targets = {ex: sorted((set(krw_markets(f"https://api.{ex}.com"))
+                           | ({r["coin"] for r in before} if ex == "bithumb" else set())) - {"USDT"})
+               for ex in EVENTS}
     done = {}
     if OUT.exists():
         done = {(r["exchange"], r["coin"]): r for r in json.loads(OUT.read_text()) if "delta" in r}

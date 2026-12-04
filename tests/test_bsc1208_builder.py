@@ -1,0 +1,210 @@
+import json
+import re
+import subprocess
+from pathlib import Path
+
+import pytest
+
+import base28_live_sources as live
+import build_bnb28
+import build_bsc1208 as bsc
+
+INDEX = Path(__file__).resolve().parents[1] / "index.html"
+FX = 1400.0
+# 빗썸 공지 1656031 대상 33종, 공지 순서
+NOTICE = ("AEON ASTER AT BANK BB BNB BR BSB BTW C98 CAKE COOKIE CYS DEBIT DNA EDU FLOKI GMT IOST LISTA MONKY "
+          "PARTI PUMPBTC PURSE Q SFP SOLV THE UB USD1 XTER XVS ZEST").split()
+
+
+def metric(i: int, mc: float = 5_000_000.0, circ: float = 1_000_000.0, parity: float = 1.0) -> live.LiveMetric:
+    return live.LiveMetric(
+        coin_type=f"C{i:04d}", market_cap_usd=mc, circulating_supply=circ,
+        price_krw=(mc / circ * FX if circ else 7000.0) * parity, accumulation_deposit_amt=10_000.0 + i,
+        purity_deposit=-5, number_of_holders=1000 + i, holding_percentage=20, trading_percentage=40,
+        bithumb_timestamp="2026-12-04 12:00:30", coingecko_updated_at="2026-12-04T03:06:58.000Z", source_note="fake",
+    )
+
+
+def fetched() -> build_bnb28.FetchResult:
+    metrics = {s: metric(i) for i, s in enumerate(bsc.SYMBOLS) if s not in ("MONKY", "PURSE")}
+    metrics["BB"] = metric(99, mc=0.0, circ=0.0)  # CoinGecko 시총·유통량 0 (2026-12-04 실제)
+    metrics["PUMPBTC"] = metric(98, parity=1.77)  # CoinGecko 시세 오염
+    suspended = {"MONKY": build_bnb28.SuspendedData(
+        coin_type="C1013", market_cap_usd=206_134.0, circulating_supply=8.5e12, price_usd=2.4e-08,
+        accumulation_deposit_amt=4.4e10, purity_deposit=0, number_of_holders=24_000, holding_percentage=11,
+        bithumb_timestamp="2026-12-04 12:00:30", coingecko_updated_at="2026-12-04T03:06:58.000Z")}
+    return build_bnb28.FetchResult(metrics, FX, {"PURSE": "빗썸 내부지표 실패"}, "2026-12-04T12:10:00+09:00",
+                                   suspended, {"BNB": 0.03, "CAKE": -6.5})
+
+
+# metric() 기본 빗썸가 = 7000원 = $5 (FX 1400)
+PERPS = {"binance": {"BNB": 5.1, "1000BNB": 5100.0, "1000FLOKI": 4950.0},
+         "bybit": {"BNB": 9.0, "FLOKI": 0.004, "1000FLOKI": 5000.0}, "gate": {"BNB": 0.0}}
+
+
+def test_assets_match_notice_order_and_ids_are_unique() -> None:
+    assert bsc.SYMBOLS == NOTICE
+    assert len(set(bsc.GECKO.values())) == 33
+    assert bsc.KOR["Q"] == "쿼크에이아이" and bsc.KOR["DNA"] == "네오소울"
+
+
+def test_rows_cover_complete_partial_suspended_and_missing_paths() -> None:
+    history = {"BNB": {k: None for k in bsc.HISTORY} | {"score": 50, "history_note": "점수·갭·과거 실사 = 9/30 탭"}}
+    past = {("0825", "BNB"): {
+        "bsc": {"exchange": "bithumb", "coin": "BNB", "source": "binance", "delta": 3.2, "max_prem": 4.0,
+                "max_time": "08-25 10:00", "pre_delta": 1.0, "pre_time": "08-25 08:00"},
+        "revbsc": {"exchange": "bithumb", "coin": "BNB", "source": "binance_perp", "delta": 0.5, "rev_delta": -4.1,
+                   "min_prem": -3.5, "min_time": "08-25 11:15"}},
+        ("0428", "BNB"): {"bsc": {"exchange": "bithumb", "coin": "BNB", "err": "해외 기준가 없음"}}}
+
+    rows = bsc.build_rows(fetched(), history, past, PERPS)
+    by = {r["coin"]: r for r in rows}
+
+    assert [r["coin"] for r in rows] == NOTICE
+    assert len({frozenset(r) for r in rows}) == 1  # 모든 행 같은 칸
+    bnb = by["BNB"]
+    assert bnb["live_status"] == "complete" and bnb["score"] == 50 and bnb["dep_change"] == 0.03
+    assert bnb["bsc0825"] == 3.2 and bnb["bsc0825_src"] == "binance" and bnb["bsc0825_pre"] == 1.0
+    assert bnb["revbsc0825"] == -4.1 and bnb["revbsc0825_min"] == -3.5 and bnb["revbsc0825_src"] == "binance_perp"
+    assert bnb["bsc0428"] is None  # 측정 실패 → 빈칸
+    assert "⚠" not in bnb["data_note"]
+    assert by["CAKE"]["dep_change"] == -6.5 and by["AT"]["dep_change"] is None
+    bb = by["BB"]  # 시총 0 → 빗썸 지표만, 시총 파생값 비움
+    assert bb["live_status"] == "partial" and bb["holders"] == 1099 and bb["internal_value"] > 0
+    assert bb["mc"] is None and bb["bithumb_ratio"] is None and bb["iv_mc_ratio"] is None
+    assert "빗썸가가 CoinGecko가의 1.77배" in by["PUMPBTC"]["data_note"]
+    assert by["MONKY"]["live_status"] == "partial" and by["MONKY"]["trade_pct"] is None
+    assert by["PURSE"]["live_status"] == "missing" and by["PURSE"]["source_errors"] == "빗썸 내부지표 실패"
+
+
+def test_perp_column_matches_lot_tickers_and_drops_price_mismatch() -> None:
+    by = {r["coin"]: r for r in bsc.build_rows(fetched(), {}, {}, PERPS)}
+    # 바낸 BNB 맞으면 1000BNB 는 안 봄 (한 거래소 한 번), 바빗 BNB $9 = 0.56배 → 다른 코인, Gate 가격 0 → 대조 못 함
+    bnb = by["BNB"]
+    assert bnb["perp_n"] == 1 and bnb["perp_ex"] == "바낸"
+    assert bnb["perp_note"] == ("바낸 BNB · 바빗 BNB 제외 (빗썸가가 0.56배 — 다른 코인) · "
+                                "게이트 BNB 가격 없음 — 대조 못 함")
+    floki = by["FLOKI"]  # 바빗 FLOKI $0.004 = 1250배라 제외, 같은 거래소 1000FLOKI $5000 ÷ 1000 은 맞음
+    assert floki["perp_n"] == 2 and floki["perp_ex"] == "바낸·바빗"
+    assert floki["perp_note"] == "바낸 1000FLOKI · 바빗 FLOKI 제외 (빗썸가가 1250.00배 — 다른 코인) · 바빗 1000FLOKI"
+    assert by["AT"]["perp_n"] == 0 and by["AT"]["perp_ex"] == "" and "무기한 없음" in by["AT"]["perp_note"]
+    assert by["MONKY"]["perp_n"] == 0  # 거래지원종료 — CoinGecko 환산가로 대조
+    assert by["PURSE"]["perp_n"] is None and "대조 못 함" in by["PURSE"]["perp_note"]  # 빗썸가 없음
+
+
+def test_perp_parity_bounds_are_inclusive() -> None:
+    found, notes = bsc.match_perps("X", 1.0, {"binance": {"X": 1.25}, "bybit": {"X": 0.8}, "gate": {"X": 1.26}})
+    assert found == ["바낸", "바빗"]  # 비율 0.8·1.25 포함
+    assert notes[-1].startswith("게이트 X 제외 (빗썸가가 0.79배")
+
+
+def test_fetch_perps_keeps_only_trading_usdt_perpetuals(monkeypatch: pytest.MonkeyPatch) -> None:
+    answers = {
+        "Binance exchangeInfo": {"symbols": [
+            {"symbol": "BNBUSDT", "baseAsset": "BNB", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDT"},
+            {"symbol": "1000FLOKIUSDT", "baseAsset": "1000FLOKI", "contractType": "PERPETUAL", "status": "TRADING",
+             "quoteAsset": "USDT"},
+            {"symbol": "PUMPBTCUSDT", "baseAsset": "PUMPBTC", "contractType": "PERPETUAL", "status": "SETTLING",
+             "quoteAsset": "USDT"},
+            {"symbol": "AAPLUSDT", "baseAsset": "AAPL", "contractType": "TRADIFI_PERPETUAL", "status": "TRADING",
+             "quoteAsset": "USDT"},
+            {"symbol": "BNBUSDC", "baseAsset": "BNB", "contractType": "PERPETUAL", "status": "TRADING", "quoteAsset": "USDC"}]},
+        "Binance premiumIndex": [{"symbol": s, "markPrice": "1.5"} for s in
+                                 ("BNBUSDT", "1000FLOKIUSDT", "PUMPBTCUSDT", "AAPLUSDT", "BNBUSDC")],
+        "Bybit linear tickers": {"retCode": 0, "result": {"list": [
+            {"symbol": "CAKEUSDT", "lastPrice": "2"}, {"symbol": "BTCUSDT-26DEC26", "lastPrice": "9"},
+            {"symbol": "CAKEPERP", "lastPrice": "2"}, {"symbol": "NEWUSDT", "lastPrice": ""}]}},
+        "Gate USDT contracts": [
+            {"name": "XVS_USDT", "last_price": "3", "status": "trading", "in_delisting": False},
+            {"name": "OLD_USDT", "last_price": "3", "status": "trading", "in_delisting": True},
+            {"name": "GONE_USDT", "last_price": "3", "status": "delisted", "in_delisting": False}],
+    }
+    monkeypatch.setattr(live, "fetch_json", lambda url, context: answers[context])
+    assert bsc.fetch_perps() == {"binance": {"BNB": 1.5, "1000FLOKI": 1.5}, "bybit": {"CAKE": 2.0, "NEW": 0.0},
+                                 "gate": {"XVS": 3.0}}
+
+    answers["Bybit linear tickers"] = {"retCode": 10001, "result": {}}
+    with pytest.raises(SystemExit, match="해외 무기한 목록 실패 — Bybit retCode=10001"):
+        bsc.fetch_perps()  # 한 곳이라도 실패 → "없음"이 거짓이 되므로 멈춤
+
+    def down(url: str, context: str) -> object:
+        raise live.LiveSourceError(f"{context}: API 호출 실패")
+    monkeypatch.setattr(live, "fetch_json", down)
+    with pytest.raises(SystemExit, match="Binance exchangeInfo"):
+        bsc.fetch_perps()
+
+
+def test_past_results_only_for_coins_on_that_event_list(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bsc, "DIR", tmp_path)
+    for ev in bsc.PAST:
+        (tmp_path / f"data_D_{ev}.json").write_text(json.dumps([{"coin": "BNB"}]))
+        for kind in ("premium", "futures_premium"):
+            rows = [{"exchange": "bithumb", "coin": c, "delta": 1.0, "rev_delta": -1.0} for c in ("BNB", "BTC")]
+            (tmp_path / f"audit_{ev}_{kind}.json").write_text(json.dumps(rows))
+    past = bsc.load_past()
+    assert set(past) == {("0428", "BNB"), ("0825", "BNB")}  # 같은 구간에 잰 BSC 밖 코인(BTC)은 제외
+    assert set(past[("0825", "BNB")]) == {"bsc", "revbsc"}
+    (tmp_path / "audit_0825_futures_premium.json").unlink()
+    with pytest.raises(SystemExit, match="--event=0825 --futures"):
+        bsc.load_past()
+
+
+def test_history_prefers_930_snapshot_only_when_it_has_values(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(bsc, "DIR", tmp_path)
+    (tmp_path / "data_bnb28.json").write_text(json.dumps(
+        [{"coin": "BNB", "score": 10}, {"coin": "MONKY", "score": 0}, {"coin": "AEON", "score": None}]))
+    (tmp_path / "data_audit0930.json").write_text(json.dumps(
+        [{"coin": "BNB", "score": 15}, {"coin": "MONKY", "score": None}, {"coin": "AT", "score": None}]))
+    hist = bsc.load_history()
+    assert hist["BNB"]["score"] == 15 and "9/30 탭" in hist["BNB"]["history_note"]
+    assert hist["MONKY"]["score"] == 0 and "8/25 BNB 탭" in hist["MONKY"]["history_note"]  # 9/30 쪽이 비어 있음
+    assert "AEON" not in hist and "AT" not in hist  # 이력 없음 → empty_row 기본 메모
+    assert bsc.empty_row("AT")["history_note"] == "점수·갭·과거 실사 이력 없음"
+
+
+def test_embed_needs_exactly_one_placeholder() -> None:
+    rows = [{"coin": "BNB", "note": "</script>"}]
+    out = bsc.embed("<script>const D_BSC1208=[];\nlet x=1;</script>", rows)
+    assert "const D_BSC1208=[{\"coin\":\"BNB\",\"note\":\"\\u003c/script\\u003e\"}];" in out
+    with pytest.raises(SystemExit):
+        bsc.embed("<script></script>", rows)
+
+
+def test_index_embeds_33_rows_and_wires_default_tab() -> None:
+    html = INDEX.read_text(encoding="utf-8")
+    match = re.search(r"const D_BSC1208=(\[.*?\]);\n", html)
+    assert match is not None
+    rows = json.loads(match.group(1))
+    assert [r["coin"] for r in rows] == NOTICE
+    assert 'id="tabBsc"' in html and 'id="bscInfo"' in html and 'id="liveBoxBsc"' in html
+    assert "\nswitchTab('bsc1208');\n</script>" in html  # 다음 이벤트 탭이 기본
+    assert "isBsc=(w==='bsc1208')" in html and "if(isBsc)liveFreeze('bsc1208')" in html
+    assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
+    head = html[html.index("<thead>"):html.index("</thead>")]
+    assert head.count('class="r bsc"') == 5  # 유통량 변화 · 4/28·8/25 Δ김프·역현선
+    assert head.count('class="c bsc"') == 1 and "<th>코인</th>\n<th class=\"c bsc\" onclick=\"sortBy(event,'perp_n')\"" in head
+    assert html.count(",'bsc')+") == 4 and "'<td class=\"r bsc\">'+dcH+'</td>'+" in html
+    assert "asof+'</td>'+\n'<td class=\"c bsc\" title=\"'+escapeHtml(r.perp_note||'')+'\">'+pfH+'</td>'+" in html
+    assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 해외 선물 첫 클릭 = 없음 먼저
+    assert all(isinstance(r["perp_n"], int) for r in rows)  # 빌드 시 33종 모두 대조됨
+    # body 클래스가 칸 클래스(.bsc)와 같으면 .bsc{display:none} 이 body 를 숨겨 화면 전체가 빔
+    assert ".bsc{display:none}body.bsctab .bsc{display:table-cell}body.bsctab .nonaud{display:none}" in html
+    assert "document.body.classList.toggle('bsctab',isBsc);" in html and "toggle('bsc'," not in html
+    assert "'<td class=\"c\"><span class=\"sb '+sc+'\">'" in html  # 점수 배지 클래스 띄어쓰기 (모든 탭)
+
+
+def test_cell_helpers_take_column_class_and_default_to_aud() -> None:
+    html = INDEX.read_text(encoding="utf-8")
+    funcs = [re.search(rf"function {name}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL) for name in ("known", "escapeHtml")]
+    delta = re.search(r"function deltaCell\(.*?\}\n", html, re.DOTALL)
+    rev = re.search(r"function revCell\(.*?\}\n", html, re.DOTALL)
+    assert all(funcs) and delta and rev
+    script = "".join(f.group(0) for f in funcs) + delta.group(0) + rev.group(0) + (
+        "const assert=require('node:assert/strict');"
+        "assert.ok(deltaCell(2,3,'t','binance','#000',null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(deltaCell(null,null,null,null,'#000',null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(deltaCell(2,3,'t','binance','#000').startsWith('<td class=\"r aud\"'));"
+        "assert.ok(revCell(-4,-3,'t','binance_perp','#000','bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(revCell(null,null,null,null,'#000').startsWith('<td class=\"r aud\"'));"
+    )
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
