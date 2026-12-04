@@ -182,7 +182,7 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
     head = html[html.index("<thead>"):html.index("</thead>")]
     assert head.count('class="r bsc"') == 5  # 유통량 변화 · 4/28·8/25 Δ김프·역현선
-    assert head.count('class="c bsc"') == 1 and "<th>코인</th>\n<th class=\"c bsc\" onclick=\"sortBy(event,'perp_n')\"" in head
+    assert head.count('class="c bsc"') == 1 and "<th data-g=\"종목\">코인</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
     assert html.count(",'bsc')+") == 4 and "'<td class=\"r bsc\">'+dcH+'</td>'+" in html
     assert "asof+'</td>'+\n'<td class=\"c bsc\" title=\"'+escapeHtml(r.perp_note||'')+'\">'+pfH+'</td>'+" in html
     assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 해외 선물 첫 클릭 = 없음 먼저
@@ -190,7 +190,41 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     # body 클래스가 칸 클래스(.bsc)와 같으면 .bsc{display:none} 이 body 를 숨겨 화면 전체가 빔
     assert ".bsc{display:none}body.bsctab .bsc{display:table-cell}body.bsctab .nonaud{display:none}" in html
     assert "document.body.classList.toggle('bsctab',isBsc);" in html and "toggle('bsc'," not in html
-    assert "'<td class=\"c\"><span class=\"sb '+sc+'\">'" in html  # 점수 배지 클래스 띄어쓰기 (모든 탭)
+    assert "'<td class=\"c\"><span class=\"'+sc+'\">'" in html  # 점수 칸 (모든 탭)
+
+
+def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
+    """시안 B (2026-12-04): 밝은 화면 · 칸 묶음 머리글 · 색은 오름 빨강 / 내림 파랑 두 가지."""
+    html = INDEX.read_text(encoding="utf-8")
+    # 화면 스크립트 전체 문법 검사 (실행 없이) — 한 줄 빠지면 페이지 전체가 빈 화면
+    js = tmp_path / "page.js"
+    js.write_text(html[html.rindex("<script>") + len("<script>"):html.rindex("</script>")], encoding="utf-8")
+    subprocess.run(["node", "--check", str(js)], check=True, capture_output=True, text=True)
+    head = html[html.index("<thead>"):html.index("</thead>")]
+    assert '<tr id="grpRow"></tr><tr id="colRow">' in head
+    assert head.count("<th ") == head.count("data-g=") == 34  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
+    assert "buildGroups();renderStats(CUR);resetFilter();}" in html  # 탭마다 보이는 칸 기준으로 다시 묶음
+    assert '<style id="grpSep"></style>' in html
+    data_start = html.index("\nconst D=")
+    screen = html[:data_start] + html[html.index("\nlet sk="):]
+    css_tokens = screen[screen.index(":root{"):screen.index("}", screen.index(":root{"))]
+    assert re.findall(r"#[0-9a-fA-F]{3,8}\b", screen.replace(css_tokens, "")) == []  # 색은 :root 토큰에만 (#fff 같은 3자리도)
+    assert "--up:#c8372d" in css_tokens and "--dn:#2f6fd0" in css_tokens
+    assert re.findall(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u269F\u26A1-\u27BF\u2B00-\u2BFF\uFE0F]", screen) == []  # 컬러 이모지·컬러 표시 선택자 없음 (⚠ U+26A0·▲▼·화살표는 글자형이라 허용)
+
+
+def test_max_kimp_cell_signs_and_bold_threshold() -> None:
+    html = INDEX.read_text(encoding="utf-8")
+    fn = re.search(r"function maxKimp\(.*?\}\n", html)
+    assert fn is not None
+    script = fn.group(0) + (
+        "const assert=require('node:assert/strict');"
+        "assert.ok(maxKimp(null,5).includes('—'));assert.ok(maxKimp(0,5).includes('>-<'));"
+        "assert.ok(maxKimp(5,5).includes('up em'));assert.ok(maxKimp(4,4).includes('up em'));"
+        "assert.ok(maxKimp(4.9,5).includes('\"up\"'));assert.ok(maxKimp(1.2,5).includes('\"mu\"'));"
+        "assert.ok(maxKimp(-1.5,5).includes('\"dn\"')&&maxKimp(-1.5,5).includes('-1.5%'));"
+    )
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
 
 def test_cell_helpers_take_column_class_and_default_to_aud() -> None:
@@ -201,10 +235,10 @@ def test_cell_helpers_take_column_class_and_default_to_aud() -> None:
     assert all(funcs) and delta and rev
     script = "".join(f.group(0) for f in funcs) + delta.group(0) + rev.group(0) + (
         "const assert=require('node:assert/strict');"
-        "assert.ok(deltaCell(2,3,'t','binance','#000',null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
-        "assert.ok(deltaCell(null,null,null,null,'#000',null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
-        "assert.ok(deltaCell(2,3,'t','binance','#000').startsWith('<td class=\"r aud\"'));"
-        "assert.ok(revCell(-4,-3,'t','binance_perp','#000','bsc').startsWith('<td class=\"r bsc\"'));"
-        "assert.ok(revCell(null,null,null,null,'#000').startsWith('<td class=\"r aud\"'));"
+        "assert.ok(deltaCell(2,3,'t','binance',null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(deltaCell(null,null,null,null,null,null,'bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(deltaCell(2,3,'t','binance').startsWith('<td class=\"r aud\"'));"
+        "assert.ok(revCell(-4,-3,'t','binance_perp','bsc').startsWith('<td class=\"r bsc\"'));"
+        "assert.ok(revCell(null,null,null,null).startsWith('<td class=\"r aud\"'));"
     )
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)

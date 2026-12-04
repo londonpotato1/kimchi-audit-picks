@@ -2,74 +2,64 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>정기실사 암살픽 v2 | 전체 코인 + 갭전력</title>
 <style>
+:root{--bg:#f6f6f4;--card:#fff;--line:#e6e6e3;--line2:#d2d2cd;--head:#f7f7f5;--hover:#f1f1ee;--hl:#fbfaf3;--tx:#1f1f1f;--tx2:#5f5f5f;--tx3:#9a9a9a;--up:#c8372d;--dn:#2f6fd0}
 *{margin:0;padding:0;box-sizing:border-box}
-body{background:#08080d;color:#d0d0d0;font-family:-apple-system,'Pretendard',sans-serif;padding:20px;font-size:14px}
+body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard',sans-serif;padding:20px;font-size:14px}
 .container{max-width:1750px;margin:0 auto}
-.header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:24px;border-bottom:2px solid #16162a;padding-bottom:16px}
-.header h1{font-size:24px;color:#fff}.header h1 em{color:#ff4757;font-style:normal}
-.header-meta{text-align:right;font-size:12px;color:#666;line-height:1.7}.header-meta b{color:#ffa502}
-.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:18px}
-.stat{background:#10101c;border-radius:8px;padding:12px;border:1px solid #1a1a30}
-.stat-label{font-size:11px;color:#666;letter-spacing:.5px}
+.header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px;border-bottom:1px solid var(--line);padding-bottom:16px}
+.header h1{font-size:22px;color:var(--tx)}
+.sub{color:var(--tx2);font-size:13px;margin-top:4px}
+.note{color:var(--tx2);font-size:12px;margin-top:6px}.note a{color:var(--tx);font-weight:600}
+.credit{color:var(--tx3);font-size:11px;margin-top:4px}
+.header-meta{text-align:right;font-size:12px;color:var(--tx3);line-height:1.7}.header-meta b{color:var(--tx)}
+.stats{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;margin-bottom:16px}
+.stat{background:var(--card);border-radius:8px;padding:12px;border:1px solid var(--line)}
+.stat-label{font-size:11px;color:var(--tx3)}
 .stat-val{font-size:20px;font-weight:700;margin-top:2px}
-.stat-val.r{color:#ff4757}.stat-val.g{color:#2ed573}.stat-val.y{color:#ffa502}.stat-val.b{color:#3498db}.stat-val.p{color:#a55eea}
-.stat-sub{font-size:11px;color:#444;margin-top:2px}
-.filters{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;align-items:center}
-.filters label{font-size:12px;color:#888}
-.filters select{background:#10101c;border:1px solid #1a1a30;color:#ddd;padding:5px 8px;border-radius:5px;font-size:12px}
-.filters button{padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:600;border:none}
-.btn-go{background:#ff4757;color:#fff}.btn-rst{background:#1a1a30;color:#aaa}
-.count{font-size:13px;color:#ffa502;margin-left:6px}
-table{width:100%;border-collapse:collapse;background:#10101c;border-radius:10px;overflow:hidden;font-size:14px}
-thead{background:#14142a;position:sticky;top:0;z-index:10}
-th{padding:9px 7px;font-size:13px;font-weight:600;color:#999;text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
-th:hover{color:#ffa502}th.r,td.r{text-align:right}th.c,td.c{text-align:center}
-td{padding:8px 7px;border-top:1px solid #14142a;white-space:nowrap}
-tr:hover{background:#16162a}tr.hl{background:#1a1024}
-.coin{font-weight:700;color:#fff;font-size:13px}
-.badge{display:inline-block;padding:2px 6px;border-radius:3px;font-size:13px;font-weight:600}
-.bg{background:#0a3d2a;color:#2ed573}.br{background:#3d0a0a;color:#ff4757}.by{background:#3d2e0a;color:#ffa502}.bn{background:#1a1a30;color:#888}
-.mc-h{font-weight:700;font-size:13px}.mc-t{color:#ff4757}.mc-s{color:#ffa502}.mc-m{color:#aaa}.mc-b{color:#555}
-.iv-h{font-weight:700}.iv-hi{color:#2ed573}.iv-md{color:#ffa502}.iv-lo{color:#888}
-.pos{color:#2ed573}.neg{color:#ff4757}
-.sb{display:inline-block;padding:2px 7px;border-radius:10px;font-weight:700;font-size:13px}
-.sh{background:#ff4757;color:#fff}.sw{background:#ffa502;color:#000}.sm{background:#1a1a30;color:#888}
-.rank{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-weight:700;font-size:11px}
-.r1{background:#ffa502;color:#000}.r2{background:#c0c0c0;color:#000}.r3{background:#cd7f32;color:#000}.rn{background:#1a1a30;color:#666}
-.rx{background:#ff4757;color:#fff;padding:2px 6px;border-radius:3px;font-size:13px;font-weight:700}
-.rh{background:#ffa502;color:#000;padding:2px 6px;border-radius:3px;font-size:13px;font-weight:700}
-.rm{color:#ffa502;font-size:14px;font-weight:600}.rl{color:#9a9a9a;font-size:14px}
-.bx{background:linear-gradient(90deg,#a55eea,#8854d0);color:#fff;padding:2px 6px;border-radius:3px;font-size:14px;font-weight:700}
-.bh{background:linear-gradient(90deg,#ffa502,#ffc048);color:#000;padding:2px 6px;border-radius:3px;font-size:14px;font-weight:700}
-.bm{color:#a55eea;font-size:14px;font-weight:600}.bl{color:#9a9a9a;font-size:14px}
-.gap-yes{background:#0a3d2a;color:#2ed573;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:700}
-.gap-no{background:#2a1a0a;color:#ff9f43;padding:2px 8px;border-radius:3px;font-size:11px;font-weight:600}
-.td-mc{background:#0d0d18}.td-iv{background:#080d0b}.td-br{background:#0d0a12}.td-rt{background:#12120a}
-.legend{display:flex;gap:12px;margin-bottom:8px;font-size:12px;color:#555;flex-wrap:wrap}
-.legend span{display:flex;align-items:center;gap:3px}
-.footer{margin-top:24px;padding-top:12px;border-top:1px solid #14142a;font-size:11px;color:#333;text-align:center;line-height:1.6}
+.stat-sub{font-size:11px;color:var(--tx3);margin-top:2px}
+.filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
+.filters label{font-size:12px;color:var(--tx2)}
+.filters select{background:var(--card);border:1px solid var(--line2);color:var(--tx);padding:5px 8px;border-radius:5px;font-size:12px}
+.filters button{padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:600;border:1px solid var(--tx)}
+.filters .btn-go{background:var(--tx);color:var(--card)}.filters .btn-rst{background:var(--card);color:var(--tx2);border-color:var(--line2)}
+.count{font-size:13px;color:var(--tx2);margin-left:6px}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);font-size:14px}
+thead{background:var(--head);position:sticky;top:0;z-index:10}
+th{padding:8px 7px;font-size:12px;font-weight:600;color:var(--tx2);text-align:left;white-space:nowrap;cursor:pointer;user-select:none}
+th:hover{color:var(--tx)}th.r,td.r{text-align:right}th.c,td.c{text-align:center}
+th small{display:block;font-size:11px;font-weight:400;color:var(--tx3)}
+#grpRow th,#grpRow th:hover{padding:7px 7px 0;font-size:11px;color:var(--tx3);cursor:default}
+#colRow th{box-shadow:inset 0 -1px 0 var(--line2)}
+td{padding:7px;border-top:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+tbody tr:hover{background:var(--hover)}tr.hl{background:var(--hl)}
+.coin{font-weight:700;font-size:13px}
+.rank{color:var(--tx3);font-size:12px}
+.em{font-weight:700}.mu{color:var(--tx2)}.na{color:var(--tx3)}.up{color:var(--up)}.dn{color:var(--dn)}
+.ex{color:var(--tx2);font-size:11px}.pre{font-size:12px}
+.legend{display:flex;gap:4px 16px;margin-bottom:8px;font-size:12px;color:var(--tx2);flex-wrap:wrap}
+.footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3);text-align:center;line-height:1.6}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
-.tabs{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
-.tab{padding:9px 18px;border-radius:8px 8px 0 0;font-size:14px;font-weight:700;cursor:pointer;border:none;background:#10101c;color:#888;border-bottom:2px solid transparent}
-.tab.active{background:#16162a;color:#fff;border-bottom:2px solid #ff4757}
-.tab:hover{color:#ddd}
-.freeze-banner{background:linear-gradient(90deg,#2a0a0a,#1a1024);border:1px solid #3d0a0a;border-radius:8px;padding:12px 14px;margin-bottom:10px;font-size:15px;color:#ffb3b3;line-height:1.7}
-.freeze-banner b{color:#ff6b6b}.fb-note{display:inline-block;color:#aaa;font-size:13px;margin-left:6px;line-height:1.75}
-.live-box{background:#10101c;border:1px solid #1a1a30;border-radius:8px;padding:10px 14px;margin-bottom:14px;font-size:14px;color:#ddd}
-.live-box b{color:#ff4757;font-size:16px}.lb-sub{color:#888;font-size:12px;margin-left:6px}
-td .kn{display:block;margin-top:1px;color:#777;font-size:11px;font-weight:400}
-td .asof{display:inline-block;margin-left:5px;padding:1px 5px;border-radius:4px;background:#1a2f28;color:#56e0a0;font-size:10px;font-weight:600;vertical-align:middle;cursor:help}
+.tabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tab{padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer;border:none;background:none;color:var(--tx3);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tab.active{color:var(--tx);border-bottom-color:var(--tx)}
+.tab:hover{color:var(--tx)}
+.freeze-banner{background:var(--card);border:1px solid var(--line);border-left:3px solid var(--tx);border-radius:6px;padding:12px 14px;margin-bottom:10px;font-size:14px;line-height:1.7}
+.fb-note{display:inline-block;color:var(--tx2);font-size:13px;margin-left:6px;line-height:1.75}
+.live-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin-bottom:14px;font-size:14px}
+.live-box b{font-size:16px}.lb-sub{color:var(--tx2);font-size:12px;margin-left:6px}
+td .kn{display:block;margin-top:1px;color:var(--tx3);font-size:11px;font-weight:400}
+td .asof,td .lst{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid var(--line2);border-radius:3px;color:var(--tx2);font-size:10px;font-weight:600;vertical-align:middle}
+td .asof{cursor:help}
+.gs{border-left:1px solid var(--line2)}
 .aud{display:none}body.audit .aud{display:table-cell}body.audit .nonaud{display:none}
 .bsc{display:none}body.bsctab .bsc{display:table-cell}body.bsctab .nonaud{display:none}
-td .lst{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;font-size:10px;font-weight:700;vertical-align:middle}
-.lst.b{background:#2a1a0a;color:#ffa502}.lst.u{background:#0a1a2a;color:#48a9ff}
-</style></head><body>
+</style><style id="grpSep"></style></head><body>
 <div class="container">
 <div class="header">
-<div><h1><em>정기실사 암살픽</em> v2 — 전체 코인 + 갭전력</h1>
-<p id="subTitle" style="color:#666;font-size:13px;margin-top:3px">빗썸·업비트 정기실사(9/30) 대비</p>
-<p style="color:#ff9f43;font-size:12px;margin-top:6px;padding:6px 10px;background:#2a1a0a;border-radius:6px;display:inline-block">🚨 <b>2026.04.28 09:00 KST</b> 빗썸 BNB 체인 입출막 25코인 → <a href="./bnb_freeze.html" style="color:#ffa502;font-weight:700">바로 보기 →</a></p>
-<p style="color:#444;font-size:11px;margin-top:4px">built by London Potato</p></div>
+<div><h1>정기실사 암살픽 v2 — 전체 코인 + 갭전력</h1>
+<p id="subTitle" class="sub">빗썸·업비트 정기실사(9/30) 대비</p>
+<p class="note"><b>2026.04.28 09:00 KST</b> 빗썸 BNB 체인 입출막 25코인 → <a href="./bnb_freeze.html">바로 보기 →</a></p>
+<p class="credit">built by London Potato</p></div>
 <div class="header-meta">데이터: <b>2026.09.29 실시간</b><br>실사 이력: <b>6/30 실측까지</b> | 빗썸 <b>481</b> · 업비트 <b>290</b></div>
 </div>
 <div class="tabs">
@@ -81,36 +71,36 @@ td .lst{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;fon
 <button class="tab" id="tabBnb28" onclick="switchTab('bnb28')">BNB 8/25 점검 28종</button>
 </div>
 <div id="bscInfo" style="display:none">
-<div class="freeze-banner">🔒 <b>빗썸 BNB Smart Chain 33종 입출금 일시중지 (예정)</b> — 2026.12.08(화) 09:00 KST 시작 · 11:30 노드 업그레이드 · 재개는 공지로 안내 (공지 1656031). <span class="fb-note">지난 두 번도 같은 형식: 4/28 09:00~17:10 (25종) · 8/25 09:00~16:00 (28종). 8/25 대비 추가 8종 AT·BB·BR·BTW·DEBIT·DNA·Q·ZEST, 빠진 3종 ACE(보안사고로 이미 중단)·D·HOOK. MONKY·PURSE 는 출금 전용(거래지원종료). 현재 지표 = 빗썸 내부지표(내부 유통량·전일 대비 변화율·24h 순입금·보유자·상위 10명 보유/거래비중) + CoinGecko 시총, 점수·갭·과거 실사 = 9/30 탭 이력.</span><br><span class="fb-note" style="color:#ffcf7a">📊 <b>지난 두 번 실측 — 김프 거의 안 움직임</b> (15분봉, 같은 구간에 빗썸 전 종목 측정): BSC 코인 Δ김프 중앙값 4/28 0.48%p (측정 18/25종) · 8/25 0.78%p (24/28종), 같은 시간 입출금이 열려 있던 나머지 빗썸 코인 0.43 · 0.69%p로 차이 없음. 5%p 이상 튄 코인은 8/25 XTER +6.3%p (09:30, 당시 시총 $2M · 해외 무기한 없음) 하나, 3%p 이상은 4/28 IOST +3.9 (09:00) · 8/25 PUMPBTC +3.9 (09:15) 추가 — 모두 중지 첫 45분 안 (15분봉 종가 기준). 역현선 −3%p 이하는 두 번 모두 0종. 기본 정렬은 9/30 탭처럼 시총 작은 순.</span></div>
+<div class="freeze-banner"><b>빗썸 BNB Smart Chain 33종 입출금 일시중지 (예정)</b> — 2026.12.08(화) 09:00 KST 시작 · 11:30 노드 업그레이드 · 재개는 공지로 안내 (공지 1656031). <span class="fb-note">지난 두 번도 같은 형식: 4/28 09:00~17:10 (25종) · 8/25 09:00~16:00 (28종). 8/25 대비 추가 8종 AT·BB·BR·BTW·DEBIT·DNA·Q·ZEST, 빠진 3종 ACE(보안사고로 이미 중단)·D·HOOK. MONKY·PURSE 는 출금 전용(거래지원종료). 현재 지표 = 빗썸 내부지표(내부 유통량·전일 대비 변화율·24h 순입금·보유자·상위 10명 보유/거래비중) + CoinGecko 시총, 점수·갭·과거 실사 = 9/30 탭 이력.</span><br><span class="fb-note"><b>지난 두 번 실측 — 김프 거의 안 움직임</b> (15분봉, 같은 구간에 빗썸 전 종목 측정): BSC 코인 Δ김프 중앙값 4/28 0.48%p (측정 18/25종) · 8/25 0.78%p (24/28종), 같은 시간 입출금이 열려 있던 나머지 빗썸 코인 0.43 · 0.69%p로 차이 없음. 5%p 이상 튄 코인은 8/25 XTER +6.3%p (09:30, 당시 시총 $2M · 해외 무기한 없음) 하나, 3%p 이상은 4/28 IOST +3.9 (09:00) · 8/25 PUMPBTC +3.9 (09:15) 추가 — 모두 중지 첫 45분 안 (15분봉 종가 기준). 역현선 −3%p 이하는 두 번 모두 0종. 기본 정렬은 9/30 탭처럼 시총 작은 순.</span></div>
 <div class="live-box" id="liveBoxBsc"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div id="auditInfo">
-<div class="freeze-banner" style="background:#1a0a0a;border-color:#ff6348">🔒 <b>9/30 정기실사 — 빗썸·업비트 전체 입출금 일시중지 (종료 · 결과 반영)</b> — 빗썸 9.30(수) 17:00 ~ 10.1(목) 03:00 (10시간, 공지 1654966) · 업비트 9.30(수) 20:00 ~ 10.1(목) 08:00 (12시간, 순차 재개, 공지 6610) · <b>두 곳 동시 중지 20:00~03:00 (7시간)</b>. <span class="fb-note" id="auditNote">✅ <b>9/30 결과</b> (15분봉 실측, 업비트는 04:58 재개 완료 전 03시까지): 빗썸 <b>S +80%p</b>(17:30 최고 · 17시 한 시간 거래대금 50억) · <b>SUSHI +39%p</b>(00:45) · ARK +22 · SONIC +18 · POPCAT +16 · ZRC +10 · HPP +9 · TRAC +8 · LWP +6 · PUNDIX +6 · WAXL +5 / 업비트 <b>ARK +26%p</b> · SOMI +17 · TRAC +12 · PUNDIX +7 · RED +4 · VTHO +4 · <b>O(오원익스체인지)</b>는 실사 직전 16:45 빗썸 김프 +16%p 후 17시 중지와 함께 소멸 (표의 ⚡직전 = 중지 직전 3시간 +5%p↑: O·CORE·CAMP·S, 업비트 HBAR) · 평상시 대비 (같은 코인끼리) 빗썸 5%p↑ 11 vs 2, 업비트 3%p↑ 6 vs 1 · 실사 전 화면 순위 적중 (빗썸 5%p↑·업비트 3%p↑): 시총 작은 순 상위 20 중 1종 (13위 LWP), 기존 점수 상위 20 중 1종 (4위 TRAC) — 큰 펌핑(S $147M·SUSHI $71M·ARK $47M)은 이번에도 중형 · S·SONIC·POPCAT·LWP·WAXL 은 중지 첫 1시간(17시대) 안에 최고점 → 뒤늦게 따라가면 늦음 · 실사 간 반복: 3/31·6/30 MVL·OBT, 6/30·9/30 HPP, 3/31·9/30 S·POPCAT·SONIC·SOMI — 세 번 모두는 없음<br>↘ <b>역현선</b> (중지 중 국내 현물이 해외 무기한보다 싸게 벌어진 폭 = 15분봉 최저 − 직전 24h 평균, 무기한 바이낸스→바이비트→Gate · 무기한 없는 코인은 빈칸): 9/30 빗썸 <b>EDGEX −82%p</b>(17:14 1분 투매 706→130원 후 1분 만에 회복 — 실제 체결이지만 순간값) · <b>ARK −8</b> · EDGE −5 · XVS −5 · PROS −5 · FLOCK −4 · SOON −4 · RVN −4 · GWEI −4 · WLD −4 / 업비트 <b>ARK −9</b> · PROS −6 · EDGE −5 · FLOCK −5 · MANTRA −4 · SOPH −3 (WLD −2) · 평상시 대비 −3%p 이하 빗썸 15 vs 1, 업비트 6 vs 1 · 6/30 빗썸 IN −14 · EDGE −7 · CELR −5 · SLX −5 / 업비트 <b>IN −40%p</b> · SLX −6 · TAIKO −5 · EDGE −4 (−3%p 이하 빗썸 7 vs 4, 업비트 4 vs 2) · 두 실사 모두 −3%p 이하는 EDGE 뿐 (평상시에도 출렁임) · ARK 는 김프(+)와 역현(−)이 같은 밤에 번갈아 벌어짐 · 3/31 은 −3%p 이하 2종(SAPIEN·XCN, 평상시 0)뿐 → 역현선은 9/30 에 두드러짐 · 6/30·9/30 엔 실사 전 24h 가격이 5% 이상 오른 코인이 더 자주 벌어짐 (빗썸 2/16·6/30 vs 전체 2%·4% — 표본 작음)<br>빗썸 내부지표·시총은 9/29 실시간 · 업비트비중 = 업비트 7/1 실사보고서 고객 위탁량 ÷ 현재 유통량 (3개월 전 수량) · 실사 Δ김프 = 입출금 중지 중 최대 김프 − 직전 24h 평균 (15분봉 종가, 업비트는 순차 재개 전까지 — 6/30 05시·9/30 03시, 해외 기준가 바이낸스→Gate→바이비트 현물 (3/31 은 Gate 15분봉 보관 한도로 바이비트 — Gate 전용 50종·CoinGecko 기준 24종이 빠져 3/31 빗썸 측정 419→345종, 6/30·9/30 도 CoinGecko 기준이던 코인은 빈칸) · 최고값은 15분 종가 기준이라 잠깐 튀고 중지 구간 평균은 거의 그대로인 코인도 포함 (9/30 POPCAT·6/30 CPOOL·ICX — 평상시도 같은 방식이라 개수 비교는 공정) · 해외 거래소 페어가 없거나 거래소 기준 김프가 ±15% 를 넘는 코인은 측정 제외) · 스테이블코인 제외<br>📊 <b>6/30 실사 복기</b> (15분봉, 평상시 = 하루 전 같은 시간대): <b>대부분 코인은 효과 없음</b> — 같은 코인끼리(빗썸 415·업비트 249종) 빗썸 Δ 중앙값 +0.79%p vs 평상시 +0.70%p · <b>소수만 튐</b> — 빗썸 5%p↑ 15종(평상시 3) · 10%p↑ 6종(평상시 0), 업비트 3%p↑ 11종(평상시 2) · Δ 3%p 미만은 평상시 잡음 범위 (6/30 평상시 95% 가 2.3%p 이하) · 기존 점수(v2) 상위20 적중 0 · 큰 펌핑 LINEA +18 · PYTH +15 · GWEI +13 · CPOOL +13 · AMP +12 · OBT +11<br>🔎 <b>기본 정렬 = 시총 작은 순</b> — 3/31·6/30·9/30 세 실사 백테스트(빗썸 5%p↑, 측정된 코인 기준)에서 가장 안정: 시총 하위 20종 중 2·3·3개 (무작위 20종 기대 2.0·0.7·0.5, 기존 점수(3/31 v1·6/30·9/30 v2) 2·0·1, 내부가치 낮은순 6·0·1) · <b>세 실사 공통으로 펌핑이 잦았던 조건</b>: 해외 무기한(선물)이 없는 코인 30%·16%·7% vs 있는 코인 8%·2%·2% (선물로 헷지하며 국내 물량을 팔 수 없어 김프가 덜 눌리는 것으로 추정), 시총 $150M 이상은 1~2% · <b>3/31 실사는 큰 펌핑 다수</b> — 빗썸 SKL +204%p, ILV +157, POPCAT +132, DBR +68, S +62, RAY +47 (5%p↑ 34종, 평상시 3종) — Δ 40%p↑ 7종은 시총 $29M~$154M 중형 · 점수(v1·v2)는 상위 20 적중이 무작위 수준이라 고르는 데 못 씀, 갭전력은 세 실사 모두 무관 (참고용)</span></div>
+<div class="freeze-banner"><b>9/30 정기실사 — 빗썸·업비트 전체 입출금 일시중지 (종료 · 결과 반영)</b> — 빗썸 9.30(수) 17:00 ~ 10.1(목) 03:00 (10시간, 공지 1654966) · 업비트 9.30(수) 20:00 ~ 10.1(목) 08:00 (12시간, 순차 재개, 공지 6610) · <b>두 곳 동시 중지 20:00~03:00 (7시간)</b>. <span class="fb-note" id="auditNote"><b>9/30 결과</b> (15분봉 실측, 업비트는 04:58 재개 완료 전 03시까지): 빗썸 <b>S +80%p</b>(17:30 최고 · 17시 한 시간 거래대금 50억) · <b>SUSHI +39%p</b>(00:45) · ARK +22 · SONIC +18 · POPCAT +16 · ZRC +10 · HPP +9 · TRAC +8 · LWP +6 · PUNDIX +6 · WAXL +5 / 업비트 <b>ARK +26%p</b> · SOMI +17 · TRAC +12 · PUNDIX +7 · RED +4 · VTHO +4 · <b>O(오원익스체인지)</b>는 실사 직전 16:45 빗썸 김프 +16%p 후 17시 중지와 함께 소멸 (표의 직전+숫자 = 중지 직전 3시간 +5%p↑: O·CORE·CAMP·S, 업비트 HBAR) · 평상시 대비 (같은 코인끼리) 빗썸 5%p↑ 11 vs 2, 업비트 3%p↑ 6 vs 1 · 실사 전 화면 순위 적중 (빗썸 5%p↑·업비트 3%p↑): 시총 작은 순 상위 20 중 1종 (13위 LWP), 기존 점수 상위 20 중 1종 (4위 TRAC) — 큰 펌핑(S $147M·SUSHI $71M·ARK $47M)은 이번에도 중형 · S·SONIC·POPCAT·LWP·WAXL 은 중지 첫 1시간(17시대) 안에 최고점 → 뒤늦게 따라가면 늦음 · 실사 간 반복: 3/31·6/30 MVL·OBT, 6/30·9/30 HPP, 3/31·9/30 S·POPCAT·SONIC·SOMI — 세 번 모두는 없음<br>↘ <b>역현선</b> (중지 중 국내 현물이 해외 무기한보다 싸게 벌어진 폭 = 15분봉 최저 − 직전 24h 평균, 무기한 바이낸스→바이비트→Gate · 무기한 없는 코인은 빈칸): 9/30 빗썸 <b>EDGEX −82%p</b>(17:14 1분 투매 706→130원 후 1분 만에 회복 — 실제 체결이지만 순간값) · <b>ARK −8</b> · EDGE −5 · XVS −5 · PROS −5 · FLOCK −4 · SOON −4 · RVN −4 · GWEI −4 · WLD −4 / 업비트 <b>ARK −9</b> · PROS −6 · EDGE −5 · FLOCK −5 · MANTRA −4 · SOPH −3 (WLD −2) · 평상시 대비 −3%p 이하 빗썸 15 vs 1, 업비트 6 vs 1 · 6/30 빗썸 IN −14 · EDGE −7 · CELR −5 · SLX −5 / 업비트 <b>IN −40%p</b> · SLX −6 · TAIKO −5 · EDGE −4 (−3%p 이하 빗썸 7 vs 4, 업비트 4 vs 2) · 두 실사 모두 −3%p 이하는 EDGE 뿐 (평상시에도 출렁임) · ARK 는 김프(+)와 역현(−)이 같은 밤에 번갈아 벌어짐 · 3/31 은 −3%p 이하 2종(SAPIEN·XCN, 평상시 0)뿐 → 역현선은 9/30 에 두드러짐 · 6/30·9/30 엔 실사 전 24h 가격이 5% 이상 오른 코인이 더 자주 벌어짐 (빗썸 2/16·6/30 vs 전체 2%·4% — 표본 작음)<br>빗썸 내부지표·시총은 9/29 실시간 · 업비트비중 = 업비트 7/1 실사보고서 고객 위탁량 ÷ 현재 유통량 (3개월 전 수량) · 실사 Δ김프 = 입출금 중지 중 최대 김프 − 직전 24h 평균 (15분봉 종가, 업비트는 순차 재개 전까지 — 6/30 05시·9/30 03시, 해외 기준가 바이낸스→Gate→바이비트 현물 (3/31 은 Gate 15분봉 보관 한도로 바이비트 — Gate 전용 50종·CoinGecko 기준 24종이 빠져 3/31 빗썸 측정 419→345종, 6/30·9/30 도 CoinGecko 기준이던 코인은 빈칸) · 최고값은 15분 종가 기준이라 잠깐 튀고 중지 구간 평균은 거의 그대로인 코인도 포함 (9/30 POPCAT·6/30 CPOOL·ICX — 평상시도 같은 방식이라 개수 비교는 공정) · 해외 거래소 페어가 없거나 거래소 기준 김프가 ±15% 를 넘는 코인은 측정 제외) · 스테이블코인 제외<br><b>6/30 실사 복기</b> (15분봉, 평상시 = 하루 전 같은 시간대): <b>대부분 코인은 효과 없음</b> — 같은 코인끼리(빗썸 415·업비트 249종) 빗썸 Δ 중앙값 +0.79%p vs 평상시 +0.70%p · <b>소수만 튐</b> — 빗썸 5%p↑ 15종(평상시 3) · 10%p↑ 6종(평상시 0), 업비트 3%p↑ 11종(평상시 2) · Δ 3%p 미만은 평상시 잡음 범위 (6/30 평상시 95% 가 2.3%p 이하) · 기존 점수(v2) 상위20 적중 0 · 큰 펌핑 LINEA +18 · PYTH +15 · GWEI +13 · CPOOL +13 · AMP +12 · OBT +11<br><b>기본 정렬 = 시총 작은 순</b> — 3/31·6/30·9/30 세 실사 백테스트(빗썸 5%p↑, 측정된 코인 기준)에서 가장 안정: 시총 하위 20종 중 2·3·3개 (무작위 20종 기대 2.0·0.7·0.5, 기존 점수(3/31 v1·6/30·9/30 v2) 2·0·1, 내부가치 낮은순 6·0·1) · <b>세 실사 공통으로 펌핑이 잦았던 조건</b>: 해외 무기한(선물)이 없는 코인 30%·16%·7% vs 있는 코인 8%·2%·2% (선물로 헷지하며 국내 물량을 팔 수 없어 김프가 덜 눌리는 것으로 추정), 시총 $150M 이상은 1~2% · <b>3/31 실사는 큰 펌핑 다수</b> — 빗썸 SKL +204%p, ILV +157, POPCAT +132, DBR +68, S +62, RAY +47 (5%p↑ 34종, 평상시 3종) — Δ 40%p↑ 7종은 시총 $29M~$154M 중형 · 점수(v1·v2)는 상위 20 적중이 무작위 수준이라 고르는 데 못 씀, 갭전력은 세 실사 모두 무관 (참고용)</span></div>
 <div class="live-box" id="liveBoxAudit"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div id="allInfo" style="display:none">
-<div class="freeze-banner" style="background:#1a0a0a;border-color:#ff6348">🔒 <b>빗썸 정기실사 — 전체 가상자산 입출금 일시중지</b> — 2026.06.30(화) 17:00 ~ 7.1(수) 03:00 KST (10시간) · 분기 외부 회계법인 실사 (공지 1653832). <span class="fb-note">⚡ 데이터 2026.06.30 실시간 갱신: 전체 439종 6/30 실시간 전수 갱신 (빗썸 거래중지 11종 제외) · 점수·갭전력·과거 실사 컬럼은 히스토리 유지 · 암살픽 = 내부가치 낮음 + 갭전력 + 3/31 실사 펌핑</span></div>
+<div class="freeze-banner"><b>빗썸 정기실사 — 전체 가상자산 입출금 일시중지</b> — 2026.06.30(화) 17:00 ~ 7.1(수) 03:00 KST (10시간) · 분기 외부 회계법인 실사 (공지 1653832). <span class="fb-note">데이터 2026.06.30 실시간 갱신: 전체 439종 6/30 실시간 전수 갱신 (빗썸 거래중지 11종 제외) · 점수·갭전력·과거 실사 컬럼은 히스토리 유지 · 암살픽 = 내부가치 낮음 + 갭전력 + 3/31 실사 펌핑</span></div>
 </div>
 <div id="baseInfo" style="display:none">
-<div class="freeze-banner">🔒 <b>빗썸 BASE 네트워크 27종 입출금 일시중지</b> — 2026.05.28(목) 19:00 KST 시작 · Base 메인넷 업그레이드(5/29 03:00) 지원 · 안정성 확보 후 재개. <span class="fb-note">데이터 기준 2026.03.31 (MC·시총은 빌드시점 갱신) · OPG·UP·VVV 3종은 🔄 2026.05.24 빗썸 내부 API 기준 (시점 혼재 — 내부가치 정렬 시 주의)</span></div>
+<div class="freeze-banner"><b>빗썸 BASE 네트워크 27종 입출금 일시중지</b> — 2026.05.28(목) 19:00 KST 시작 · Base 메인넷 업그레이드(5/29 03:00) 지원 · 안정성 확보 후 재개. <span class="fb-note">데이터 기준 2026.03.31 (MC·시총은 빌드시점 갱신) · OPG·UP·VVV 3종은 2026.05.24 빗썸 내부 API 기준 (시점 혼재 — 내부가치 정렬 시 주의)</span></div>
 <div class="live-box" id="liveBox"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div id="base28Info" style="display:none">
-<div class="freeze-banner">🔒 <b>빗썸 BASE 네트워크 28종 입출금 일시중지</b> — 2026.06.25(목) 19:00 KST 시작 · Base 메인넷 업그레이드(6/26 03:00) 지원 · 안정성 확보 후 재개. <span class="fb-note">공지 1653817 기준 · 28종 MC/CEX 내부지표 전수 재수집 · 점수/갭/과거 실사 컬럼은 기존 히스토리 유지</span></div>
+<div class="freeze-banner"><b>빗썸 BASE 네트워크 28종 입출금 일시중지</b> — 2026.06.25(목) 19:00 KST 시작 · Base 메인넷 업그레이드(6/26 03:00) 지원 · 안정성 확보 후 재개. <span class="fb-note">공지 1653817 기준 · 28종 MC/CEX 내부지표 전수 재수집 · 점수/갭/과거 실사 컬럼은 기존 히스토리 유지</span></div>
 <div class="live-box" id="liveBox28"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div id="bnb28Info" style="display:none">
-<div class="freeze-banner">🔒 <b>빗썸 BNB Smart Chain 28종 입출금 일시중지</b> — 2026.08.25(화) 09:00 KST 시작 · 네트워크 업그레이드 지원 · 안정성 확보 후 재개. <span class="fb-note">공지 1654569 기준 · 현재 지표는 빗썸/CoinGecko 수집 성공분만 표시 · 점수/갭은 2026.04.28 BNB 이벤트의 일치 행에서만 승계 · MONKY·PURSE 2종은 거래지원종료(출금만 가능) — 시세는 CoinGecko 환산, 고래거래 데이터 없음 (내부가치 정렬 시 주의)</span></div>
+<div class="freeze-banner"><b>빗썸 BNB Smart Chain 28종 입출금 일시중지</b> — 2026.08.25(화) 09:00 KST 시작 · 네트워크 업그레이드 지원 · 안정성 확보 후 재개. <span class="fb-note">공지 1654569 기준 · 현재 지표는 빗썸/CoinGecko 수집 성공분만 표시 · 점수/갭은 2026.04.28 BNB 이벤트의 일치 행에서만 승계 · MONKY·PURSE 2종은 거래지원종료(출금만 가능) — 시세는 CoinGecko 환산, 고래거래 데이터 없음 (내부가치 정렬 시 주의)</span></div>
 <div class="live-box" id="liveBoxBnb28"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 </div>
 <div class="stats">
-<div class="stat"><div class="stat-label">총 코인</div><div class="stat-val b" id="s0">450</div><div class="stat-sub">분석 대상</div></div>
-<div class="stat"><div class="stat-label">갭전력 있음</div><div class="stat-val g" id="s1">375</div><div class="stat-sub">과거 2%+ 갭 발생</div></div>
-<div class="stat"><div class="stat-label">갭전력 없음</div><div class="stat-val y" id="s2">75</div><div class="stat-sub">과거 갭 이력 없음</div></div>
-<div class="stat"><div class="stat-label">고위험 60+</div><div class="stat-val r" id="s3">102</div><div class="stat-sub">즉시 주시</div></div>
-<div class="stat"><div class="stat-label">빗썸비중 80%+</div><div class="stat-val p" id="s4">16</div><div class="stat-sub">유통량 대부분 빗썸</div></div>
-<div class="stat"><div class="stat-label">최고 빗썸비중</div><div class="stat-val p" id="s5">99.4%</div><div class="stat-sub" id="s5b">GRACY</div></div>
-<div class="stat"><div class="stat-label">최고 점수</div><div class="stat-val r" id="s6">80</div><div class="stat-sub" id="s6b">ZORA</div></div>
+<div class="stat"><div class="stat-label">총 코인</div><div class="stat-val" id="s0">450</div><div class="stat-sub">분석 대상</div></div>
+<div class="stat"><div class="stat-label">갭전력 있음</div><div class="stat-val" id="s1">375</div><div class="stat-sub">과거 2%+ 갭 발생</div></div>
+<div class="stat"><div class="stat-label">갭전력 없음</div><div class="stat-val" id="s2">75</div><div class="stat-sub">과거 갭 이력 없음</div></div>
+<div class="stat"><div class="stat-label">고위험 60+</div><div class="stat-val" id="s3">102</div><div class="stat-sub">즉시 주시</div></div>
+<div class="stat"><div class="stat-label">빗썸비중 80%+</div><div class="stat-val" id="s4">16</div><div class="stat-sub">유통량 대부분 빗썸</div></div>
+<div class="stat"><div class="stat-label">최고 빗썸비중</div><div class="stat-val" id="s5">99.4%</div><div class="stat-sub" id="s5b">GRACY</div></div>
+<div class="stat"><div class="stat-label">최고 점수</div><div class="stat-val" id="s6">80</div><div class="stat-sub" id="s6b">ZORA</div></div>
 </div>
 <div class="filters">
 <label>갭전력:</label><select id="fGap"><option value="all">전체</option><option value="yes">있음</option><option value="no">없음(신규후보)</option></select>
@@ -126,44 +116,45 @@ td .lst{display:inline-block;margin-left:4px;padding:0 4px;border-radius:3px;fon
 <span class="count" id="cntL"></span>
 </div>
 <div class="legend">
-<span>갭전력: <span class="gap-yes">O 있음</span> = 과거 펌핑 전력 <span class="gap-no">- 없음</span> = 신규 후보 <span style="color:#ff9f43">(3/31·6/30 실사 검증상 예측력 없음)</span></span>
-<span>|</span><span>빗썸비중: <span class="bx" style="font-size:10px">80%+</span> <span class="bh" style="font-size:10px">50%+</span> (내부유통/전체유통)</span>
-<span>|</span><span>유통/MC: <span class="rx" style="font-size:10px">10%+</span> <span class="rh" style="font-size:10px">5%+</span> (내부가치USD/시총)</span>
+<span><b>굵게</b> = 눈여겨볼 값 (점수 60+ · 빗썸·업비트비중 50%+ · 빗썸가치/MC 5%+ · MC $30M 미만 · 고래보유 40%+ · 고래거래 55%+ · 김프 변화 5%p+ · 과거 최대김프 5%+ (5/28 입출막 4%+) · 역현선 −5%p↓ · 유통량 ±5%+ · 해외 선물 없음)</span>
+<span><span class="up">빨강</span> = 오름 (김프 확대 · 빗썸 유입) · 해외 선물 없음</span>
+<span><span class="dn">파랑</span> = 내림 (역현선 · 김프 축소 · 빗썸 유출)</span>
+<span>갭전력 O = 38일간 해외대비 2%+ 갭 이력 (3/31·6/30 실사 검증상 예측력 없음)</span>
 </div>
-<table><thead><tr>
-<th class="c" style="width:28px">#</th><th>코인</th>
-<th class="c bsc" onclick="sortBy(event,'perp_n')" style="background:#1a0d05" title="바이낸스·바이비트·Gate 에서 지금 거래 중인 USDT 무기한 (빌드 시점). 같은 티커라도 빗썸가와 0.8~1.25배 밖이면 다른 코인으로 보고 뺌. 없음 = 해외에서 공매도 헷지 불가. 9/30 정기실사 분석: 빗썸 김프 5%p↑ 비율이 무기한 없는 코인 30%·16%·7% (3/31·6/30·9/30) vs 있는 코인 8%·2%·2%. 지난 BSC 중지 두 번 모두 무기한 없던 BSC 코인은 XTER 하나 — 4/28 +0.8, 8/25 +6.3%p (유일한 5%p↑). 첫 클릭 = 없음 먼저.">해외 선물<br><span style="color:#ffa502;font-weight:400">(USDT 무기한)</span></th>
-<th class="c" onclick="sortBy(event,'score')" title="펌핑예측 v2 — 3/31 데이터로 4/1 산출(9/30 탭도 같은 값). 실사 직전 점수 백테스트: 3/31(당시 v1 점수) 상위 20 중 5%p↑ 2개, 6/30(v2) 0개 (무작위 20종 1.3·0.5개) → 예측력 무작위 수준">점수▼</th>
-<th class="c" onclick="sortBy(event,'has_gap')" title="갭전력(과거 2%+ 갭 이력)·갭일·평균갭·최대갭은 3/31·6/30 실사 김프와 무관 (순위상관 −0.10~+0.02) → 예측력 없음">갭전력▼</th>
-<th class="r" onclick="sortBy(event,'bithumb_ratio')" style="background:#120a1a">빗썸비중<br><span style="color:#a55eea;font-weight:400">(내부유통/전체유통)</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'upbit_ratio')" style="background:#0a1220">업비트비중<br><span style="color:#48a9ff;font-weight:400">(7/1 위탁량/유통)</span>▼</th>
-<th class="r" onclick="sortBy(event,'iv_mc_ratio')" style="background:#1a1a0a">빗썸가치/MC<br><span style="color:#ffa502;font-weight:400">(내부가치USD/시총)</span>▼</th>
-<th class="r" onclick="sortBy(event,'mc')" style="background:#1a1028">MC▼</th>
-<th class="r" onclick="sortBy(event,'internal_value')" style="background:#0a1a16">내부가치▼</th>
-<th class="r bsc" onclick="sortBy(event,'dep_change')" style="background:#0a1a16" title="빗썸 내부 유통량(고객 보유 수량) 전일 대비 변화율 — 빗썸 depositChangeRate. 음수 = 빗썸 밖으로 빠짐">유통량 변화<br><span style="color:#56e0a0;font-weight:400">(전일 대비)</span>▼</th>
-<th class="r" onclick="sortBy(event,'holders')">보유자</th>
-<th class="c" onclick="sortBy(event,'hold_pct')">고래보유</th>
-<th class="c" onclick="sortBy(event,'trade_pct')">고래거래</th>
-<th class="r" onclick="sortBy(event,'gap_days')">갭일</th>
-<th class="r" onclick="sortBy(event,'avg_gap')">평균갭</th>
-<th class="r" onclick="sortBy(event,'prev_0930')" style="background:#0a1a1a">'25 9/30실사<br><span style="color:#56e0a0;font-weight:400">최대김프</span>▼</th>
-<th class="r" onclick="sortBy(event,'prev_max')" style="background:#1a0a1a">12/31실사<br><span style="color:#e056a0;font-weight:400">최대김프</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'a0331_bt')" style="background:#1a1a0a" title="3/31 실사 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (6/30·9/30 과 같은 방식)">3/31실사 빗썸<br><span style="color:#ff6348;font-weight:400">Δ김프(실측)</span>▼</th>
-<th class="r nonaud" onclick="sortBy(event,'audit_0331')" style="background:#1a1a0a">3/31실사<br><span style="color:#ff6348;font-weight:400">최대김프</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'a0630_bt')" style="background:#1a0f0a" title="6/30 실사 빗썸 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">6/30실사 빗썸<br><span style="color:#ff9f43;font-weight:400">Δ김프(실측)</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'a0630_up')" style="background:#0a0f1a" title="6/30 실사 업비트 입출금 중지(20:00~05:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">6/30실사 업비트<br><span style="color:#48a9ff;font-weight:400">Δ김프(실측)</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'a0930_bt')" style="background:#1f0a12" title="9/30 실사 결과 — 빗썸 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">9/30실사 빗썸<br><span style="color:#ff6b9a;font-weight:400">Δ김프(결과)</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'a0930_up')" style="background:#0a1220" title="9/30 실사 결과 — 업비트 입출금 중지 20:00~03:00 (04:58 재개 완료 전 정시까지)">9/30실사 업비트<br><span style="color:#48a9ff;font-weight:400">Δ김프(결과)</span>▼</th>
-<th class="r aud" onclick="sortBy(event,'rev0630_bt')" style="background:#1a0f0a" title="6/30 실사 역현선 — 빗썸 중지(17:00~03:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 음수일수록 국내가 선물보다 싸게 벌어짐">6/30실사 빗썸<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r aud" onclick="sortBy(event,'rev0630_up')" style="background:#0a0f1a" title="6/30 실사 역현선 — 업비트 중지(20:00~05:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">6/30실사 업비트<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r aud" onclick="sortBy(event,'rev0930_bt')" style="background:#1f0a12" title="9/30 실사 역현선 — 빗썸 중지(17:00~03:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">9/30실사 빗썸<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r aud" onclick="sortBy(event,'rev0930_up')" style="background:#0a1220" title="9/30 실사 역현선 — 업비트 중지 20:00~03:00 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">9/30실사 업비트<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r bsc" onclick="sortBy(event,'bsc0428')" style="background:#0d1208" title="4/28 빗썸 BSC 25종 입출금 중지(09:00~17:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (바이낸스→Gate→바이비트 현물). 빈칸 = 그때 목록에 없었음(미상장 등) 또는 해외 시세 없음">4/28 BSC중지<br><span style="color:#56e0a0;font-weight:400">Δ김프(실측)</span>▼</th>
-<th class="r bsc" onclick="sortBy(event,'revbsc0428')" style="background:#0d1208" title="4/28 빗썸 BSC 25종 입출금 중지(09:00~17:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 빈칸 = 그때 목록에 없었음 또는 해외 무기한 없음">4/28 BSC중지<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r bsc" onclick="sortBy(event,'bsc0825')" style="background:#0d1208" title="8/25 빗썸 BSC 28종 입출금 중지(09:00~16:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (바이낸스→Gate→바이비트 현물). 빈칸 = 그때 목록에 없었음(미상장 등) 또는 해외 시세 없음">8/25 BSC중지<br><span style="color:#56e0a0;font-weight:400">Δ김프(실측)</span>▼</th>
-<th class="r bsc" onclick="sortBy(event,'revbsc0825')" style="background:#0d1208" title="8/25 빗썸 BSC 28종 입출금 중지(09:00~16:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 빈칸 = 그때 목록에 없었음 또는 해외 무기한 없음">8/25 BSC중지<br><span style="color:#ff6b81;font-weight:400">역현선</span>▲</th>
-<th class="r nonaud" onclick="sortBy(event,'freeze_0528')" style="background:#08141a">5/28입출막<br><span style="color:#48dbfb;font-weight:400">최대김프</span>▼</th>
-<th class="r" onclick="sortBy(event,'net_deposit')">순입금(24h)<br><span style="color:#888;font-weight:400">(코인수량)</span></th>
+<table><thead><tr id="grpRow"></tr><tr id="colRow">
+<th class="c" data-g="종목" style="width:28px">#</th><th data-g="종목">코인</th>
+<th class="c bsc" data-g="종목" onclick="sortBy(event,'perp_n')" title="바이낸스·바이비트·Gate 에서 지금 거래 중인 USDT 무기한 (빌드 시점). 같은 티커라도 빗썸가와 0.8~1.25배 밖이면 다른 코인으로 보고 뺌. 없음 = 해외에서 공매도 헷지 불가. 9/30 정기실사 분석: 빗썸 김프 5%p↑ 비율이 무기한 없는 코인 30%·16%·7% (3/31·6/30·9/30) vs 있는 코인 8%·2%·2%. 지난 BSC 중지 두 번 모두 무기한 없던 BSC 코인은 XTER 하나 — 4/28 +0.8, 8/25 +6.3%p (유일한 5%p↑). 첫 클릭 = 없음 먼저.">해외 선물<small>USDT 무기한</small></th>
+<th class="c" data-g="참고 지표" onclick="sortBy(event,'score')" title="펌핑예측 v2 — 3/31 데이터로 4/1 산출(9/30 탭도 같은 값). 실사 직전 점수 백테스트: 3/31(당시 v1 점수) 상위 20 중 5%p↑ 2개, 6/30(v2) 0개 (무작위 20종 1.3·0.5개) → 예측력 무작위 수준">점수▼</th>
+<th class="c" data-g="참고 지표" onclick="sortBy(event,'has_gap')" title="갭전력(과거 2%+ 갭 이력)·갭일·평균갭·최대갭은 3/31·6/30 실사 김프와 무관 (순위상관 −0.10~+0.02) → 예측력 없음">갭전력▼</th>
+<th class="r" data-g="보유 비중" onclick="sortBy(event,'bithumb_ratio')">빗썸비중▼<small>내부유통/전체유통</small></th>
+<th class="r aud" data-g="보유 비중" onclick="sortBy(event,'upbit_ratio')">업비트비중▼<small>7/1 위탁량/유통</small></th>
+<th class="r" data-g="보유 비중" onclick="sortBy(event,'iv_mc_ratio')">빗썸가치/MC▼<small>내부가치USD/시총</small></th>
+<th class="r" data-g="시총·빗썸 유통" onclick="sortBy(event,'mc')">MC▼</th>
+<th class="r" data-g="시총·빗썸 유통" onclick="sortBy(event,'internal_value')">내부가치▼</th>
+<th class="r bsc" data-g="시총·빗썸 유통" onclick="sortBy(event,'dep_change')" title="빗썸 내부 유통량(고객 보유 수량) 전일 대비 변화율 — 빗썸 depositChangeRate. 음수 = 빗썸 밖으로 빠짐">유통량 변화▼<small>전일 대비</small></th>
+<th class="r" data-g="빗썸 보유자" onclick="sortBy(event,'holders')">보유자</th>
+<th class="c" data-g="빗썸 보유자" onclick="sortBy(event,'hold_pct')">고래보유</th>
+<th class="c" data-g="빗썸 보유자" onclick="sortBy(event,'trade_pct')">고래거래</th>
+<th class="r" data-g="갭 이력" onclick="sortBy(event,'gap_days')">갭일</th>
+<th class="r" data-g="갭 이력" onclick="sortBy(event,'avg_gap')">평균갭</th>
+<th class="r" data-g="과거 최대김프" onclick="sortBy(event,'prev_0930')">'25 9/30 실사▼</th>
+<th class="r" data-g="과거 최대김프" onclick="sortBy(event,'prev_max')">12/31 실사▼</th>
+<th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0331_bt')" title="3/31 실사 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (6/30·9/30 과 같은 방식)">3/31 빗썸▼</th>
+<th class="r nonaud" data-g="과거 최대김프" onclick="sortBy(event,'audit_0331')">3/31 실사▼</th>
+<th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0630_bt')" title="6/30 실사 빗썸 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">6/30 빗썸▼</th>
+<th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0630_up')" title="6/30 실사 업비트 입출금 중지(20:00~05:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">6/30 업비트▼</th>
+<th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0930_bt')" title="9/30 실사 결과 — 빗썸 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">9/30 빗썸▼<small>결과</small></th>
+<th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0930_up')" title="9/30 실사 결과 — 업비트 입출금 중지 20:00~03:00 (04:58 재개 완료 전 정시까지)">9/30 업비트▼<small>결과</small></th>
+<th class="r aud" data-g="실사 중 역현선" onclick="sortBy(event,'rev0630_bt')" title="6/30 실사 역현선 — 빗썸 중지(17:00~03:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 음수일수록 국내가 선물보다 싸게 벌어짐">6/30 빗썸▲</th>
+<th class="r aud" data-g="실사 중 역현선" onclick="sortBy(event,'rev0630_up')" title="6/30 실사 역현선 — 업비트 중지(20:00~05:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">6/30 업비트▲</th>
+<th class="r aud" data-g="실사 중 역현선" onclick="sortBy(event,'rev0930_bt')" title="9/30 실사 역현선 — 빗썸 중지(17:00~03:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">9/30 빗썸▲</th>
+<th class="r aud" data-g="실사 중 역현선" onclick="sortBy(event,'rev0930_up')" title="9/30 실사 역현선 — 업비트 중지 20:00~03:00 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한)">9/30 업비트▲</th>
+<th class="r bsc" data-g="지난 BSC 중지 실측" onclick="sortBy(event,'bsc0428')" title="4/28 빗썸 BSC 25종 입출금 중지(09:00~17:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (바이낸스→Gate→바이비트 현물). 빈칸 = 그때 목록에 없었음(미상장 등) 또는 해외 시세 없음">4/28 Δ김프▼</th>
+<th class="r bsc" data-g="지난 BSC 중지 실측" onclick="sortBy(event,'revbsc0428')" title="4/28 빗썸 BSC 25종 입출금 중지(09:00~17:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 빈칸 = 그때 목록에 없었음 또는 해외 무기한 없음">4/28 역현선▲</th>
+<th class="r bsc" data-g="지난 BSC 중지 실측" onclick="sortBy(event,'bsc0825')" title="8/25 빗썸 BSC 28종 입출금 중지(09:00~16:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (바이낸스→Gate→바이비트 현물). 빈칸 = 그때 목록에 없었음(미상장 등) 또는 해외 시세 없음">8/25 Δ김프▼</th>
+<th class="r bsc" data-g="지난 BSC 중지 실측" onclick="sortBy(event,'revbsc0825')" title="8/25 빗썸 BSC 28종 입출금 중지(09:00~16:00) 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가 (바이낸스→바이비트→Gate 무기한). 빈칸 = 그때 목록에 없었음 또는 해외 무기한 없음">8/25 역현선▲</th>
+<th class="r nonaud" data-g="과거 최대김프" onclick="sortBy(event,'freeze_0528')">5/28 입출막▼</th>
+<th class="r" data-g="빗썸 입금" onclick="sortBy(event,'net_deposit')">순입금(24h)<small>코인 수량</small></th>
 </tr></thead><tbody id="tb"></tbody></table>
 <div class="footer">
 빗썸 전체 코인 분석 | <b>갭전력 O</b> = 38일간 해외대비 2%+ 갭 발생 이력 | <b>갭전력 -</b> = 과거 갭 이력 없음 (3/31·6/30 실사 검증상 갭전력은 예측력 없음)<br>
@@ -181,85 +172,72 @@ function known(value){return typeof value==='number'&&Number.isFinite(value)}
 function passesIvLimit(value,limit){return limit<=0||(typeof value==='number'&&Number.isFinite(value)&&value<=limit)}
 function escapeHtml(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 const OVER='CoinGecko 유통량이 실제보다 작게 잡혀 100% 초과 — 비중 과대 추정 주의';
-function deltaCell(v,mx,tm,src,bg,pre,preTm,cls){
-if(!known(v))return '<td class="r '+(cls||'aud')+'" style="background:'+bg+'"><span style="color:#333">—</span></td>';
+function deltaCell(v,mx,tm,src,pre,preTm,cls){
+if(!known(v))return '<td class="r '+(cls||'aud')+'"><span class="na">—</span></td>';
 const tip='중지 중 최대 김프 '+(known(mx)?mx.toFixed(1):'?')+'% @'+(tm||'?')+' · 해외 기준가 '+(src||'?');
-const c=v>=5?'color:#56e0a0;font-weight:700':v>=3?'color:#ffa502':v>0?'color:#888':'color:#3498db';
+const c=v>=5?'up em':v>=3?'up':v<0?'dn':'mu';
 const preTip=known(pre)?' · 중지 직전 3h 최대 김프 Δ '+(pre>0?'+':'')+pre.toFixed(1)+'%p @'+(preTm||'?'):'';
-const preMark=known(pre)&&pre>=5?' <span style="color:#ff9f43;font-size:12px;font-weight:700">⚡직전+'+pre.toFixed(0)+'</span>':'';
-return '<td class="r '+(cls||'aud')+'" style="background:'+bg+'" title="'+escapeHtml(tip+preTip)+'"><span style="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span>'+preMark+'</td>';}
-function revCell(v,mn,tm,src,bg,cls){
-if(!known(v))return '<td class="r '+(cls||'aud')+'" style="background:'+bg+'"><span style="color:#333">—</span></td>';
+const preMark=known(pre)&&pre>=5?' <span class="up em pre">직전+'+pre.toFixed(0)+'</span>':'';
+return '<td class="r '+(cls||'aud')+'" title="'+escapeHtml(tip+preTip)+'"><span class="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span>'+preMark+'</td>';}
+function revCell(v,mn,tm,src,cls){
+if(!known(v))return '<td class="r '+(cls||'aud')+'"><span class="na">—</span></td>';
 const tip='중지 중 최저 (국내 현물 − 해외 무기한) '+(known(mn)?mn.toFixed(1):'?')+'% @'+(tm||'?')+' · 무기한 '+String(src||'?').replace('_perp','')+' · 직전 24h 평균 대비 '+v.toFixed(1)+'%p';
-const c=v<=-5?'color:#ff6b81;font-weight:700':v<=-3?'color:#ffa502':v<0?'color:#888':'color:#555';
-return '<td class="r '+(cls||'aud')+'" style="background:'+bg+'" title="'+escapeHtml(tip)+'"><span style="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span></td>';}
-function render(d){const t=document.getElementById('tb');t.innerHTML='';
+const c=v<=-5?'dn em':v<=-3?'dn':'mu';
+return '<td class="r '+(cls||'aud')+'" title="'+escapeHtml(tip)+'"><span class="'+c+'">'+(v>0?'+':'')+v.toFixed(1)+'%p</span></td>';}
+function maxKimp(v,hi){return v==null?'<span class="na">—</span>':v===0?'<span class="na">-</span>':'<span class="'+(v>=hi?'up em':v>=2?'up':v>0?'mu':'dn')+'">'+v.toFixed(1)+'%</span>'}
+function render(d){const t=document.getElementById('tb');t.replaceChildren();
 const rowsHtml=[];
 d.forEach((r,i)=>{
-const sc=known(r.score)&&r.score>=60?'sh':known(r.score)&&r.score>=50?'sw':'sm';
-const rk=i<1?'r1':i<2?'r2':i<3?'r3':'rn';
-let mc,ml;if(!known(r.mc)){mc='mc-m';ml='—'}else if(r.mc<=0){mc='mc-m';ml='-'}else if(r.mc<30e6){mc='mc-t';ml=r.mc_fmt}else if(r.mc<80e6){mc='mc-s';ml=r.mc_fmt}else if(r.mc<200e6){mc='mc-m';ml=r.mc_fmt}else{mc='mc-b';ml=r.mc_fmt}
-const dc=r.dep_change,dcH=!known(dc)?'<span style="color:#333">—</span>':'<span style="color:'+(dc>0?'#56e0a0':dc<0?'#ff6b81':'#888')+(Math.abs(dc)>=5?';font-weight:700':'')+'">'+(dc>0?'+':'')+dc.toFixed(2)+'%</span>';
-const pn=r.perp_n,pfH=!known(pn)?'<span style="color:#333">—</span>':pn===0?'<span style="color:#ffa502;font-weight:700">없음</span>':'<span style="color:#888;font-size:11px">'+escapeHtml(r.perp_ex)+'</span>';
-const iv=r.internal_value>=50e8?'iv-hi':r.internal_value>=20e8?'iv-md':'iv-lo';
-const hp=r.hold_pct>=40?'br':r.hold_pct>=25?'by':'bg';
-const tp=r.trade_pct>=55?'br':r.trade_pct>=40?'by':'bg';
-const n=r.net_deposit;const ns=!known(n)?'—':n>0?'+'+n.toLocaleString():n.toLocaleString();const nc=known(n)&&n>0?'pos':known(n)&&n<0?'neg':'';
+const sc=known(r.score)&&r.score>=60?'em':known(r.score)&&r.score>=50?'':'na';
+const ml=!known(r.mc)?'—':r.mc<=0?'-':r.mc_fmt;
+const dc=r.dep_change,dcH=!known(dc)?'<span class="na">—</span>':'<span class="'+(dc>0?'up':dc<0?'dn':'mu')+(Math.abs(dc)>=5?' em':'')+'">'+(dc>0?'+':'')+dc.toFixed(2)+'%</span>';
+const pn=r.perp_n,pfH=!known(pn)?'<span class="na">—</span>':pn===0?'<span class="up em">없음</span>':'<span class="ex">'+escapeHtml(r.perp_ex)+'</span>';
+const n=r.net_deposit;const ns=!known(n)?'—':n>0?'+'+n.toLocaleString():n.toLocaleString();const nc=known(n)&&n>0?'up':known(n)&&n<0?'dn':'';
 const hl=known(r.score)&&r.score>=55?' hl':'';
-const gapH=r.has_gap==null?'<span class="gap-no">—</span>':r.has_gap?'<span class="gap-yes">O</span>':'<span class="gap-no">-</span>';
+const gapH=r.has_gap==null?'<span class="na">—</span>':r.has_gap?'O':'<span class="na">-</span>';
 const brv=known(r.bithumb_ratio)?(r.bithumb_ratio*100).toFixed(1):null;
-let br;if(brv>=80)br='<span class="bx">'+brv+'%</span>';
-else if(brv>=50)br='<span class="bh">'+brv+'%</span>';
-else if(brv>=30)br='<span class="bm">'+brv+'%</span>';
-else if(known(r.bithumb_ratio)&&r.bithumb_ratio>0)br='<span class="bl">'+brv+'%</span>';
-else br='<span class="bl">—</span>';
-if(known(r.bithumb_ratio)&&r.bithumb_ratio>1)br='<span class="bx" title="'+OVER+'">'+brv+'%⚠</span>';
+const br=!(known(r.bithumb_ratio)&&r.bithumb_ratio>0)?'<span class="na">—</span>':'<span class="'+(brv>=50?'em':brv>=30?'':'mu')+'"'+(r.bithumb_ratio>1?' title="'+OVER+'"':'')+'>'+brv+'%'+(r.bithumb_ratio>1?'⚠':'')+'</span>';
 const upv=known(r.upbit_ratio)?(r.upbit_ratio*100).toFixed(1):null;
 const upTip=r.upbit_ratio>1?OVER:known(r.upbit_value)?'업비트 고객 위탁 약 '+Math.round(r.upbit_value/1e8).toLocaleString()+'억원 (7/1 수량 × 현재가)':'';
-const up=upv==null?'<span class="bl">—</span>':'<span class="'+(upv>=50?'bh':upv>=30?'bm':'bl')+'"'+(upTip?' title="'+escapeHtml(upTip)+'"':'')+'>'+upv+'%'+(r.upbit_ratio>1?'⚠':'')+'</span>';
-const lst=isAudit?(r.on_bithumb?'<span class="lst b">빗</span>':'')+(r.on_upbit?'<span class="lst u"'+(r.upbit_symbol&&r.upbit_symbol!==r.coin?' title="업비트 심볼 '+escapeHtml(r.upbit_symbol)+'"':'')+'>업</span>':''):'';
-let rt;if(!known(r.iv_mc_ratio))rt='<span class="rl">—</span>';
-else if(r.iv_mc_ratio>=10)rt='<span class="rx">'+r.iv_mc_ratio+'%</span>';
-else if(r.iv_mc_ratio>=5)rt='<span class="rh">'+r.iv_mc_ratio+'%</span>';
-else if(r.iv_mc_ratio>=1)rt='<span class="rm">'+r.iv_mc_ratio+'%</span>';
-else if(r.iv_mc_ratio>0)rt='<span class="rl">'+r.iv_mc_ratio+'%</span>';
-else rt='<span class="rl">-</span>';
+const up=upv==null?'<span class="na">—</span>':'<span class="'+(upv>=50?'em':upv>=30?'':'mu')+'"'+(upTip?' title="'+escapeHtml(upTip)+'"':'')+'>'+upv+'%'+(r.upbit_ratio>1?'⚠':'')+'</span>';
+const lst=isAudit?(r.on_bithumb?'<span class="lst">빗</span>':'')+(r.on_upbit?'<span class="lst"'+(r.upbit_symbol&&r.upbit_symbol!==r.coin?' title="업비트 심볼 '+escapeHtml(r.upbit_symbol)+'"':'')+'>업</span>':''):'';
+const ir=r.iv_mc_ratio,rt=!known(ir)?'<span class="na">—</span>':ir>0?'<span class="'+(ir>=5?'em':ir>=1?'':'mu')+'">'+ir+'%</span>':'<span class="na">-</span>';
 const note=r.data_note||('3/31 실사 스냅샷이 아닌 '+r.as_of+' 빗썸 내부 API 기준 (시점 혼합 주의)');
 const safeCoin=escapeHtml(r.coin),safeName=escapeHtml(r.kor_name||''),safeMc=escapeHtml(ml),safeIv=escapeHtml(r.iv_fmt);
-let asof=r.as_of?'<span class="asof" title="'+escapeHtml(note)+'">🔄 '+escapeHtml(r.as_of.slice(5).replace('-','/'))+'</span>':r.live_status==='missing'?'<span class="asof" title="현재 지표 누락 · data_bnb28 source_errors 참조">⚠ 누락</span>':'';
-rowsHtml.push('<tr class="'+hl+'"><td class="c"><span class="rank '+rk+'">'+(i+1)+'</span></td>'+
+let asof=r.as_of?'<span class="asof" title="'+escapeHtml(note)+'">'+escapeHtml(r.as_of.slice(5).replace('-','/'))+'</span>':r.live_status==='missing'?'<span class="asof" title="현재 지표 누락 · data_bnb28 source_errors 참조">⚠ 누락</span>':'';
+rowsHtml.push('<tr class="'+hl+'"><td class="c rank">'+(i+1)+'</td>'+
 '<td><span class="coin">'+safeCoin+'</span>'+lst+((isBase||isBase28||isBnb28||isAudit||isBsc)&&r.kor_name?'<span class="kn">'+safeName+'</span>':'')+asof+'</td>'+
 '<td class="c bsc" title="'+escapeHtml(r.perp_note||'')+'">'+pfH+'</td>'+
-'<td class="c"><span class="sb '+sc+'">'+(known(r.score)?r.score:'—')+'</span></td>'+
+'<td class="c"><span class="'+sc+'">'+(known(r.score)?r.score:'—')+'</span></td>'+
 '<td class="c">'+gapH+'</td>'+
-'<td class="r td-br">'+br+'</td>'+
+'<td class="r">'+br+'</td>'+
 '<td class="r aud">'+up+'</td>'+
-'<td class="r td-rt">'+rt+'</td>'+
-'<td class="r td-mc"><span class="mc-h '+mc+'">'+safeMc+'</span></td>'+
-'<td class="r td-iv"><span class="iv-h '+iv+'">'+safeIv+'</span></td>'+
+'<td class="r">'+rt+'</td>'+
+'<td class="r'+(r.mc>0&&r.mc<30e6?' em':'')+'">'+safeMc+'</td>'+
+'<td class="r">'+safeIv+'</td>'+
 '<td class="r bsc">'+dcH+'</td>'+
 '<td class="r">'+(known(r.holders)?r.holders.toLocaleString():'—')+'</td>'+
-'<td class="c"><span class="badge '+hp+'">'+(known(r.hold_pct)?r.hold_pct+'%':'—')+'</span></td>'+
-'<td class="c"><span class="badge '+tp+'">'+(known(r.trade_pct)?r.trade_pct+'%':'—')+'</span></td>'+
+'<td class="c'+(r.hold_pct>=40?' em':'')+'">'+(known(r.hold_pct)?r.hold_pct+'%':'—')+'</td>'+
+'<td class="c'+(r.trade_pct>=55?' em':'')+'">'+(known(r.trade_pct)?r.trade_pct+'%':'—')+'</td>'+
 '<td class="r">'+(r.gap_days==null?'—':r.gap_days>0?r.gap_days+'일':'-')+'</td>'+
-'<td class="r" style="color:#ffa502">'+(r.avg_gap==null?'—':r.avg_gap!==0?r.avg_gap.toFixed(1)+'%':'-')+'</td>'+
-'<td class="r" style="background:#0a0d0d">'+(r.prev_0930==null?'<span style="color:#333">—</span>':r.prev_0930<0?'<span style="color:#3498db">'+r.prev_0930.toFixed(1)+'%</span>':r.prev_0930>=5?'<span style="color:#56e0a0;font-weight:700">'+r.prev_0930.toFixed(1)+'%</span>':r.prev_0930>=2?'<span style="color:#ffa502">'+r.prev_0930.toFixed(1)+'%</span>':r.prev_0930>0?'<span style="color:#9a9a9a">'+r.prev_0930.toFixed(1)+'%</span>':'<span style="color:#333">-</span>')+'</td>'+
-'<td class="r" style="background:#0d0a10">'+(r.prev_max==null?'<span style="color:#333">—</span>':r.prev_max<0?'<span style="color:#3498db">'+r.prev_max.toFixed(1)+'%</span>':r.prev_max>=5?'<span style="color:#e056a0;font-weight:700">'+r.prev_max.toFixed(1)+'%</span>':r.prev_max>=2?'<span style="color:#ffa502">'+r.prev_max.toFixed(1)+'%</span>':r.prev_max>0?'<span style="color:#9a9a9a">'+r.prev_max.toFixed(1)+'%</span>':'<span style="color:#333">-</span>')+'</td>'+
-deltaCell(r.a0331_bt,r.a0331_bt_max,r.a0331_bt_time,r.a0331_bt_src,'#12120a')+
-'<td class="r nonaud" style="background:#12120a">'+(r.audit_0331==null?'<span style="color:#333">—</span>':r.audit_0331>=10?'<span style="color:#ff6348;font-weight:700">'+r.audit_0331.toFixed(1)+'%</span>':r.audit_0331>=5?'<span style="color:#ffa502;font-weight:700">'+r.audit_0331.toFixed(1)+'%</span>':r.audit_0331>=2?'<span style="color:#ffa502">'+r.audit_0331.toFixed(1)+'%</span>':r.audit_0331>0?'<span style="color:#9a9a9a">'+r.audit_0331.toFixed(1)+'%</span>':'<span style="color:#333">-</span>')+'</td>'+
-deltaCell(r.a0630_bt,r.a0630_bt_max,r.a0630_bt_time,r.a0630_bt_src,'#140c08')+
-deltaCell(r.a0630_up,r.a0630_up_max,r.a0630_up_time,r.a0630_up_src,'#080c14')+
-deltaCell(r.a0930_bt,r.a0930_bt_max,r.a0930_bt_time,r.a0930_bt_src,'#170810',r.a0930_bt_pre,r.a0930_bt_pre_time)+
-deltaCell(r.a0930_up,r.a0930_up_max,r.a0930_up_time,r.a0930_up_src,'#080e18',r.a0930_up_pre,r.a0930_up_pre_time)+
-revCell(r.rev0630_bt,r.rev0630_bt_min,r.rev0630_bt_time,r.rev0630_bt_src,'#140c08')+
-revCell(r.rev0630_up,r.rev0630_up_min,r.rev0630_up_time,r.rev0630_up_src,'#080c14')+
-revCell(r.rev0930_bt,r.rev0930_bt_min,r.rev0930_bt_time,r.rev0930_bt_src,'#170810')+
-revCell(r.rev0930_up,r.rev0930_up_min,r.rev0930_up_time,r.rev0930_up_src,'#080e18')+
-deltaCell(r.bsc0428,r.bsc0428_max,r.bsc0428_time,r.bsc0428_src,'#0a0f06',r.bsc0428_pre,r.bsc0428_pre_time,'bsc')+
-revCell(r.revbsc0428,r.revbsc0428_min,r.revbsc0428_time,r.revbsc0428_src,'#0a0f06','bsc')+
-deltaCell(r.bsc0825,r.bsc0825_max,r.bsc0825_time,r.bsc0825_src,'#0a0f06',r.bsc0825_pre,r.bsc0825_pre_time,'bsc')+
-revCell(r.revbsc0825,r.revbsc0825_min,r.revbsc0825_time,r.revbsc0825_src,'#0a0f06','bsc')+
-'<td class="r nonaud" style="background:#08141a"'+(r.freeze_0528!=null?' title="확실히 막힌 8h(5/28 19시~5/29 03시) 종가 최고김프 '+r.freeze_0528.toFixed(1)+'%. 재개일(5/29) 포함 시 '+(r.freeze_0528_f!=null?r.freeze_0528_f.toFixed(1):'?')+'%. baseline 대비 Δ'+(r.freeze_0528_d!=null?r.freeze_0528_d.toFixed(1):'?')+'%p"':'')+'>'+(r.freeze_0528==null?'<span style="color:#333">-</span>':r.freeze_0528>=4?'<span style="color:#56e0a0;font-weight:700">'+r.freeze_0528.toFixed(1)+'%</span>':r.freeze_0528>=2?'<span style="color:#ffa502">'+r.freeze_0528.toFixed(1)+'%</span>':r.freeze_0528>0?'<span style="color:#888">'+r.freeze_0528.toFixed(1)+'%</span>':'<span style="color:#3498db">'+r.freeze_0528.toFixed(1)+'%</span>')+'</td>'+
+'<td class="r">'+(r.avg_gap==null?'—':r.avg_gap!==0?r.avg_gap.toFixed(1)+'%':'-')+'</td>'+
+'<td class="r">'+maxKimp(r.prev_0930,5)+'</td>'+
+'<td class="r">'+maxKimp(r.prev_max,5)+'</td>'+
+deltaCell(r.a0331_bt,r.a0331_bt_max,r.a0331_bt_time,r.a0331_bt_src)+
+'<td class="r nonaud">'+maxKimp(r.audit_0331<0?0:r.audit_0331,5)+'</td>'+// 3/31 최대김프 음수는 예전처럼 '-'
+deltaCell(r.a0630_bt,r.a0630_bt_max,r.a0630_bt_time,r.a0630_bt_src)+
+deltaCell(r.a0630_up,r.a0630_up_max,r.a0630_up_time,r.a0630_up_src)+
+deltaCell(r.a0930_bt,r.a0930_bt_max,r.a0930_bt_time,r.a0930_bt_src,r.a0930_bt_pre,r.a0930_bt_pre_time)+
+deltaCell(r.a0930_up,r.a0930_up_max,r.a0930_up_time,r.a0930_up_src,r.a0930_up_pre,r.a0930_up_pre_time)+
+revCell(r.rev0630_bt,r.rev0630_bt_min,r.rev0630_bt_time,r.rev0630_bt_src)+
+revCell(r.rev0630_up,r.rev0630_up_min,r.rev0630_up_time,r.rev0630_up_src)+
+revCell(r.rev0930_bt,r.rev0930_bt_min,r.rev0930_bt_time,r.rev0930_bt_src)+
+revCell(r.rev0930_up,r.rev0930_up_min,r.rev0930_up_time,r.rev0930_up_src)+
+deltaCell(r.bsc0428,r.bsc0428_max,r.bsc0428_time,r.bsc0428_src,r.bsc0428_pre,r.bsc0428_pre_time,'bsc')+
+revCell(r.revbsc0428,r.revbsc0428_min,r.revbsc0428_time,r.revbsc0428_src,'bsc')+
+deltaCell(r.bsc0825,r.bsc0825_max,r.bsc0825_time,r.bsc0825_src,r.bsc0825_pre,r.bsc0825_pre_time,'bsc')+
+revCell(r.revbsc0825,r.revbsc0825_min,r.revbsc0825_time,r.revbsc0825_src,'bsc')+
+'<td class="r nonaud"'+(r.freeze_0528!=null?' title="확실히 막힌 8h(5/28 19시~5/29 03시) 종가 최고김프 '+r.freeze_0528.toFixed(1)+'%. 재개일(5/29) 포함 시 '+(r.freeze_0528_f!=null?r.freeze_0528_f.toFixed(1):'?')+'%. baseline 대비 Δ'+(r.freeze_0528_d!=null?r.freeze_0528_d.toFixed(1):'?')+'%p"':'')+'>'+maxKimp(r.freeze_0528,4)+'</td>'+
 '<td class="r '+nc+'">'+ns+'</td></tr>')});
 t.insertAdjacentHTML('beforeend',rowsHtml.join(''));
 document.getElementById('cntL').textContent=d.length+'개';}
@@ -340,6 +318,13 @@ let dep=0,wd=0,both=0,any=0;
 arr.forEach(a=>{const ds=a.deposit_status===0,ws=a.withdrawal_status===0;if(ds||ws)any++;if(ds&&ws)both++;else if(ds)dep++;else if(ws)wd++;});
 box.innerHTML='현재 '+cfg.label+' 입출금 제한 <b>'+any+cfg.countMarkup+' <span class="lb-sub">(둘다 '+both+' · 입금만 '+dep+' · 출금만 '+wd+') · 빗썸 실시간'+cfg.suffix+'</span>';
 }).catch(e=>{cfg.loaded=false;box.innerHTML='<span class="lb-sub">현재 동결상태 조회불가 (빗썸 API 응답 없음)</span>';});}
+function buildGroups(){// 보이는 칸만 이어진 data-g 끼리 묶어 윗줄 머리글 + 묶음 경계 세로선
+const grp=[];let sep='';
+document.querySelectorAll('#colRow th').forEach((th,i)=>{if(getComputedStyle(th).display==='none')return;
+const last=grp[grp.length-1];if(last&&last.g===th.dataset.g){last.n++;return}
+grp.push({g:th.dataset.g,n:1});if(grp.length>1)sep+=',#colRow th:nth-child('+(i+1)+'),#tb td:nth-child('+(i+1)+')';});
+document.getElementById('grpRow').replaceChildren(...grp.map((x,k)=>{const c=document.createElement('th');c.colSpan=x.n;c.textContent=x.g;if(k)c.className='gs';return c}));
+document.getElementById('grpSep').textContent=sep?sep.slice(1)+'{border-left:1px solid var(--line2)}':'';}
 function switchTab(w){
 isBase=(w==='base');isBase28=(w==='base28');isBnb28=(w==='bnb28');isAudit=(w==='audit0930');isBsc=(w==='bsc1208');CUR=isBsc?D_BSC1208:isAudit?D_AUDIT0930:isBase?D_BASE:(isBase28?D_BASE28:(isBnb28?D_BNB28:D));
 document.body.classList.toggle('audit',isAudit);document.body.classList.toggle('bsctab',isBsc);
@@ -357,6 +342,6 @@ document.getElementById('bnb28Info').style.display=isBnb28?'block':'none';
 document.getElementById('allInfo').style.display=(w==='all')?'block':'none';
 document.getElementById('subTitle').textContent=isBsc?'빗썸 BNB Smart Chain 입출금중지 33종 대비 | 2026.12.08(화) 09:00 KST 시작 · 지난 두 번 4/28 09~17시 · 8/25 09~16시':isAudit?'빗썸·업비트 정기실사(9/30) 대비 · 빗썸 17시~03시 · 업비트 20시~08시 · '+D_AUDIT0930.length+'종':isBase?'빗썸 BASE 네트워크 입출금중지 27종 | 2026.05.28(목) 19:00 KST 시작':(isBase28?'빗썸 BASE 네트워크 입출금중지 28종 | 2026.06.25(목) 19:00 KST 시작':(isBnb28?'빗썸 BNB Smart Chain 입출금중지 28종 | 2026.08.25(화) 09:00 KST 시작':'빗썸 정기실사(6/30 17시) 대비 · 전체 439종 · 데이터 6/30 실시간 갱신'));
 if(isBase)liveFreeze('base');if(isBase28)liveFreeze('base28');if(isBnb28)liveFreeze('bnb28');if(isAudit)liveFreeze('audit');if(isBsc)liveFreeze('bsc1208');
-renderStats(CUR);resetFilter();}
+buildGroups();renderStats(CUR);resetFilter();}
 switchTab('bsc1208');
 </script></body></html>

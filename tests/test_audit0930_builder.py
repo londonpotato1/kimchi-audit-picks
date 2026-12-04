@@ -291,13 +291,13 @@ def test_delta_cell_escapes_tooltip_and_handles_missing() -> None:
     assert all(funcs) and delta and rev
     script = "".join(f.group(0) for f in funcs) + delta.group(0) + rev.group(0) + (
         "const assert=require('node:assert/strict');"
-        "assert.ok(deltaCell(null,null,null,null,'#000').includes('—'));"
-        "const h=deltaCell(3.25,5,'<b>',\"x\\\"><img\",'#000');"
+        "assert.ok(deltaCell(null,null,null,null).includes('—'));"
+        "const h=deltaCell(3.25,5,'<b>',\"x\\\"><img\");"
         "assert.ok(h.includes('+3.3%p'));assert.equal(h.includes('<img'),false);assert.equal(h.includes('<b>'),false);"
-        "assert.ok(deltaCell(-1.3,-0.7,'x','gate','#000',16.03,'09-30 16시').includes('⚡직전+16'));"
-        "assert.equal(deltaCell(1,2,'x','gate','#000',2,'t').includes('⚡'),false);"
-        "assert.ok(revCell(null,null,null,null,'#000').includes('—'));"
-        "const rv=revCell(-40.14,-40.6,'<i>','binance_perp','#000');"
+        "assert.ok(deltaCell(-1.3,-0.7,'x','gate',16.03,'09-30 16시').includes('>직전+16<'));"
+        "assert.equal(deltaCell(1,2,'x','gate',2,'t').includes('>직전+'),false);"  # 2%p 는 표시 없음 (툴팁의 "중지 직전" 은 무관)
+        "assert.ok(revCell(null,null,null,null).includes('—'));"
+        "const rv=revCell(-40.14,-40.6,'<i>','binance_perp');"
         "assert.ok(rv.includes('-40.1%p'));assert.ok(rv.includes('무기한 binance'));assert.equal(rv.includes('<i>'),false);"
     )
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
