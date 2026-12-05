@@ -194,7 +194,7 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
 
 
 def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
-    """시안 B (2026-12-04) · 다크 그래파이트 고정 (2026-12-05): 칸 묶음 머리글 · 색은 오름 빨강 / 내림 파랑 두 가지."""
+    """시안 B (2026-12-04) · 다크 그래파이트 고정 (2026-12-05): 칸 묶음 머리글 · 오르내림은 빨강 / 파랑 두 가지 (단계색은 아래 tier 테스트)."""
     html = INDEX.read_text(encoding="utf-8")
     # 화면 스크립트 전체 문법 검사 (실행 없이) — 한 줄 빠지면 페이지 전체가 빈 화면
     js = tmp_path / "page.js"
@@ -263,6 +263,44 @@ assert.equal(els.cntL.textContent,'1개');
 """
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
+
+
+def test_render_tier_colors_and_exchange_brand_colors() -> None:
+    """색 단계 (2026-12-05 사용자 지정): 점수 70/60/50 · MC $10M/50M/100M/300M (작을수록 진하게) · 내부가치 10억/20억 (작을수록 진하게).
+    경계는 화면 표시값 기준 ($9.7M → "$10M" 은 10M 구간) · 해외 선물 거래소 이름은 현선봇·김프봇과 같은 색."""
+    html = INDEX.read_text(encoding="utf-8")
+    parts = [re.search(rf"function {n}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL) for n in ("known", "escapeHtml")]
+    parts += [re.search(rf"function {n}\(.*?\}}\n", html, re.DOTALL) for n in ("deltaCell", "revCell", "maxKimp")]
+    consts = [re.search(rf"const {n}=.*?;", html) for n in ("OVER", "EXC")]
+    assert all(parts) and all(consts)
+    css_tokens = html[html.index(":root{"):html.index("}", html.index(":root{"))]
+    for tok in ("--binance:#f0b90b", "--bybit:#f7a600", "--gate:#17e6a1"):  # 현선봇 variables.css · 김프봇 style.css 와 같은 값
+        assert tok in css_tokens, tok
+    for rule in (".t1{color:var(--t1)}", ".t2{color:var(--t2)}", ".t3{color:var(--t3)}", ".ex-binance{color:var(--binance)}",
+                 ".ex-bybit{color:var(--bybit)}", ".ex-gate{color:var(--gate)}", '<span class="t1">핑크</span>'):  # 색 규칙·범례가 지워지면 실패
+        assert rule in html, rule
+    render = html[html.index("function render(d)"):html.index("let sortKeys")]
+    script = "".join(c.group(0) + "\n" for c in consts) + "".join(p.group(0) for p in parts) + render + """
+const assert=require('node:assert/strict');
+const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
+var document={getElementById:id=>els[id]};
+var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true;
+const rows=[
+ {coin:'A',score:70,mc:9.7e6,mc_fmt:'$10M',internal_value:9.6e8,iv_fmt:'10억',perp_n:3,perp_ex:'바낸·바빗·게이트'},
+ {coin:'B',score:69,mc:9.4e6,mc_fmt:'$9M',internal_value:9.4e8,iv_fmt:'9억',perp_n:0,perp_ex:''},
+ {coin:'C',score:50,mc:99.6e6,mc_fmt:'$100M',internal_value:2.1e9,iv_fmt:'21억'},
+ {coin:'D',score:49,mc:3.1e8,mc_fmt:'$310M',internal_value:1.9e9,iv_fmt:'19억'},
+ {coin:'E',score:60,mc:45e6,mc_fmt:'$45M',internal_value:null,iv_fmt:'—'},
+ {coin:'F',score:null,mc:299.6e6,mc_fmt:'$300M',internal_value:5e7,iv_fmt:'5000만',perp_n:2,perp_ex:'바낸·constructor'},
+ {coin:'G',perp_n:1}];// F: 299.6M 은 "$300M" 으로 보이므로 회색 · G: 라벨 빠진 행도 표 전체가 안 깨짐
+var CUR=rows;render(rows);const h=els.tb.html;
+for(const s of ['<span class="t1 em">70</span>','<span class="t2 em">69</span>','<span class="t2 em">60</span>','<span class="t3">50</span>','<span class="mu">49</span>',
+ '<td class="r em t2">$10M</td>','<td class="r em t1">$9M</td>','<td class="r">$100M</td>','<td class="r mu">$310M</td>','<td class="r t2">$45M</td>',
+ '<td class="r t2">10억</td>','<td class="r t1">9억</td>','<td class="r">21억</td>','<td class="r t2">19억</td>','<td class="r"><span class="na">—</span></td>',
+ '<span class="ex"><span class="ex-binance">바낸</span>·<span class="ex-bybit">바빗</span>·<span class="ex-gate">게이트</span></span>','<span class="up em">없음</span>','<td class="r mu">$300M</td>','<td class="r t1">5000만</td>','<span class="ex-binance">바낸</span>·<span class="">constructor</span>'])
+ assert.ok(h.includes(s),s);
+"""
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
 def test_cell_helpers_take_column_class_and_default_to_aud() -> None:
     html = INDEX.read_text(encoding="utf-8")

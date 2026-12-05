@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>정기실사 암살픽 v2 | 전체 코인 + 갭전력</title>
 <style>
-:root{color-scheme:dark;--bg:#151617;--card:#1c1d1f;--line:#2b2d30;--line2:#3b3e42;--head:#202124;--hover:#2b2d31;--hl:#2a2818;--zebra:#202123;--upbg:#3b201d;--dnbg:#1a2b42;--tx:#e8e8e5;--tx2:#a9a9a4;--tx3:#71726d;--up:#ff6b5f;--dn:#5c9bff}
+:root{color-scheme:dark;--bg:#151617;--card:#1c1d1f;--line:#2b2d30;--line2:#3b3e42;--head:#202124;--hover:#2b2d31;--hl:#2a2818;--zebra:#202123;--upbg:#3b201d;--dnbg:#1a2b42;--tx:#e8e8e5;--tx2:#a9a9a4;--tx3:#71726d;--up:#ff6b5f;--dn:#5c9bff;--binance:#f0b90b;--bybit:#f7a600;--gate:#17e6a1;--t1:#ff79c6;--t2:#bd93f9;--t3:#6fd6e8}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard',sans-serif;padding:20px;font-size:14px}
 .container{max-width:1750px;margin:0 auto}
@@ -36,8 +36,8 @@ td{padding:6px 7px;border-top:1px solid var(--line);white-space:nowrap;font-vari
 td:has(>.up.em:first-child){background:var(--upbg)}td:has(>.dn.em:first-child){background:var(--dnbg)}
 .coin{font-weight:700;font-size:13px}
 .rank{color:var(--tx3);font-size:12px}
-.em{font-weight:700}.mu{color:var(--tx3)}.na{visibility:hidden}.up{color:var(--up)}.dn{color:var(--dn)}
-.ex{color:var(--tx2);font-size:11px}.pre{font-size:12px}
+.em{font-weight:700}.mu{color:var(--tx3)}.na{visibility:hidden}.up{color:var(--up)}.dn{color:var(--dn)}.t1{color:var(--t1)}.t2{color:var(--t2)}.t3{color:var(--t3)}
+.ex{color:var(--tx2);font-size:11px}.ex-binance{color:var(--binance)}.ex-bybit{color:var(--bybit)}.ex-gate{color:var(--gate)}.pre{font-size:12px}
 .legend{display:flex;gap:4px 16px;margin-bottom:8px;font-size:12px;color:var(--tx2);flex-wrap:wrap}
 .footer{margin-top:24px;padding-top:12px;border-top:1px solid var(--line);font-size:11px;color:var(--tx3);text-align:center;line-height:1.6}
 @media(max-width:900px){.stats{grid-template-columns:repeat(3,1fr)}}
@@ -121,6 +121,7 @@ td .asof{cursor:help}
 </div>
 <div class="legend">
 <span><b>굵게</b> = 눈여겨볼 값 (점수 60+ · 빗썸·업비트비중 50%+ · 빗썸가치/MC 5%+ · MC $30M 미만 · 고래보유 40%+ · 고래거래 55%+ · 김프 변화 5%p+ · 과거 최대김프 5%+ (5/28 입출막 4%+) · 역현선 −5%p↓ · 유통량 ±5%+ · 해외 선물 없음)</span>
+<span>색 단계 <span class="t1">핑크</span> › <span class="t2">보라</span> › <span class="t3">하늘</span> = 점수 70+ › 60+ › 50+ · MC $10M › 50M › 100M 미만 ($300M+ 회색) · 내부가치 10억 › 20억 미만</span>
 <span><span class="up">빨강</span> = 오름 (김프 확대 · 빗썸 유입) · 해외 선물 없음</span>
 <span><span class="dn">파랑</span> = 내림 (역현선 · 김프 축소 · 빗썸 유출)</span>
 <span>갭전력 O = 38일간 해외대비 2%+ 갭 이력 (3/31·6/30 실사 검증상 예측력 없음)</span>
@@ -176,6 +177,7 @@ function known(value){return typeof value==='number'&&Number.isFinite(value)}
 function passesIvLimit(value,limit){return limit<=0||(typeof value==='number'&&Number.isFinite(value)&&value<=limit)}
 function escapeHtml(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;')}
 const OVER='CoinGecko 유통량이 실제보다 작게 잡혀 100% 초과 — 비중 과대 추정 주의';
+const EXC={'바낸':'ex-binance','바빗':'ex-bybit','게이트':'ex-gate'};// 빌더 PERP_EX 라벨 → 현선봇·김프봇과 같은 거래소 색
 function deltaCell(v,mx,tm,src,pre,preTm,cls){
 if(!known(v))return '<td class="r '+(cls||'aud')+'"><span class="na">—</span></td>';
 const tip='중지 중 최대 김프 '+(known(mx)?mx.toFixed(1):'?')+'% @'+(tm||'?')+' · 해외 기준가 '+(src||'?');
@@ -193,10 +195,12 @@ function render(d){const t=document.getElementById('tb');t.replaceChildren();
 const rowsHtml=[];
 const asofN={};CUR.forEach(r=>{asofN[r.as_of||'']=(asofN[r.as_of||'']||0)+1});const common=Object.keys(asofN).sort((a,b)=>asofN[b]-asofN[a])[0]||'';// 탭 전체(필터 전) 대부분의 날짜 → 행 배지 대신 개수 옆에 한 번 (필터로 바뀌지 않게)
 d.forEach((r,i)=>{
-const sc=!known(r.score)?'na':r.score>=60?'em':r.score>=50?'':'mu';
+const sc=!known(r.score)?'na':r.score>=70?'t1 em':r.score>=60?'t2 em':r.score>=50?'t3':'mu';
 const ml=!known(r.mc)?'—':r.mc<=0?'-':r.mc_fmt;
+const mcM=r.mc>0?Math.round(r.mc/1e6):null,mcT=mcM==null?'':mcM<10?' t1':mcM<50?' t2':mcM<100?' t3':mcM<300?'':' mu';// 색 구간은 화면 표시값 기준 ($9.7M 은 "$10M" 으로 보이므로 10M 구간)
+const ivE=known(r.internal_value)&&r.iv_fmt!=='—'?Math.round(r.internal_value/1e8):null,ivT=ivE==null?'':ivE<10?' t1':ivE<20?' t2':'';// 내부가치도 표시값(억 반올림) 기준
 const dc=r.dep_change,dcH=!known(dc)?'<span class="na">—</span>':'<span class="'+(dc>0?'up':dc<0?'dn':'')+(Math.abs(dc)>=5?' em':'')+'">'+(dc>0?'+':'')+dc.toFixed(2)+'%</span>';
-const pn=r.perp_n,pfH=!known(pn)?'<span class="na">—</span>':pn===0?'<span class="up em">없음</span>':'<span class="ex">'+escapeHtml(r.perp_ex)+'</span>';
+const pn=r.perp_n,pfH=!known(pn)?'<span class="na">—</span>':pn===0?'<span class="up em">없음</span>':'<span class="ex">'+String(r.perp_ex||'').split('·').map(x=>'<span class="'+(Object.hasOwn(EXC,x)?EXC[x]:'')+'">'+escapeHtml(x)+'</span>').join('·')+'</span>';
 const n=r.net_deposit;const ns=!known(n)?'—':n>0?'+'+n.toLocaleString():n.toLocaleString();const nc=known(n)&&n>0?'up':known(n)&&n<0?'dn':'';
 const hl=known(r.score)&&r.score>=55?' hl':'';
 const gapH=r.has_gap==null?'<span class="na">—</span>':r.has_gap?'O':'<span class="mu">-</span>';
@@ -218,8 +222,8 @@ rowsHtml.push('<tr class="'+hl+'"><td class="c rank">'+(i+1)+'</td>'+
 '<td class="r">'+br+'</td>'+
 '<td class="r aud">'+up+'</td>'+
 '<td class="r">'+rt+'</td>'+
-'<td class="r'+(r.mc>0&&r.mc<30e6?' em':'')+'">'+(r.mc>0?safeMc:'<span class="'+(known(r.mc)?'mu':'na')+'">'+safeMc+'</span>')+'</td>'+
-'<td class="r">'+(r.iv_fmt==='—'?'<span class="na">—</span>':safeIv)+'</td>'+
+'<td class="r'+(r.mc>0&&r.mc<30e6?' em':'')+mcT+'">'+(r.mc>0?safeMc:'<span class="'+(known(r.mc)?'mu':'na')+'">'+safeMc+'</span>')+'</td>'+
+'<td class="r'+ivT+'">'+(r.iv_fmt==='—'?'<span class="na">—</span>':safeIv)+'</td>'+
 '<td class="r bsc">'+dcH+'</td>'+
 '<td class="r">'+(known(r.holders)?r.holders.toLocaleString():'<span class="na">—</span>')+'</td>'+
 '<td class="c'+(r.hold_pct>=40?' em':'')+'">'+(known(r.hold_pct)?r.hold_pct+'%':'<span class="na">—</span>')+'</td>'+
