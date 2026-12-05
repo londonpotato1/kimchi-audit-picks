@@ -194,7 +194,7 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
 
 
 def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
-    """시안 B (2026-12-04): 밝은 화면 · 칸 묶음 머리글 · 색은 오름 빨강 / 내림 파랑 두 가지."""
+    """시안 B (2026-12-04) · 다크 그래파이트 고정 (2026-12-05): 칸 묶음 머리글 · 색은 오름 빨강 / 내림 파랑 두 가지."""
     html = INDEX.read_text(encoding="utf-8")
     # 화면 스크립트 전체 문법 검사 (실행 없이) — 한 줄 빠지면 페이지 전체가 빈 화면
     js = tmp_path / "page.js"
@@ -209,7 +209,7 @@ def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
     screen = html[:data_start] + html[html.index("\nlet sk="):]
     css_tokens = screen[screen.index(":root{"):screen.index("}", screen.index(":root{"))]
     assert re.findall(r"#[0-9a-fA-F]{3,8}\b", screen.replace(css_tokens, "")) == []  # 색은 :root 토큰에만 (#fff 같은 3자리도)
-    assert "--up:#c8372d" in css_tokens and "--dn:#2f6fd0" in css_tokens
+    assert "color-scheme:dark" in css_tokens and "--up:#ff6b5f" in css_tokens and "--dn:#5c9bff" in css_tokens  # 다크 고정 (선택 상자·스크롤바도 어둡게)
     assert re.findall(r"[\U0001F000-\U0001FAFF\u2300-\u23FF\u2600-\u269F\u26A1-\u27BF\u2B00-\u2BFF\uFE0F]", screen) == []  # 컬러 이모지·컬러 표시 선택자 없음 (⚠ U+26A0·▲▼·화살표는 글자형이라 허용)
     # 보기 편하게 (2026-12-05): 줄무늬 · 코인 칸 고정 · 강한 신호만 칸 채움 · 빈 값 비움 · 긴 설명 접기
     for rule in ("#tb tr:nth-child(even){background:var(--zebra)}", "position:sticky;left:0", ".na{visibility:hidden}",
