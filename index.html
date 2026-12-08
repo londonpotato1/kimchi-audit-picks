@@ -2,7 +2,7 @@
 <html lang="ko"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:,">
 <title>정기실사 암살픽 v2 | 전체 코인 + 갭전력</title>
 <style>
-:root{color-scheme:dark;--bg:#151617;--card:#1c1d1f;--line:#2b2d30;--line2:#3b3e42;--head:#202124;--hover:#2b2d31;--hl:#2a2818;--zebra:#202123;--upbg:#3b201d;--dnbg:#1a2b42;--tx:#e8e8e5;--tx2:#a9a9a4;--tx3:#71726d;--up:#ff6b5f;--dn:#5c9bff;--binance:#f0b90b;--bybit:#f7a600;--gate:#17e6a1;--t1:#ff79c6;--t2:#bd93f9;--t3:#6fd6e8}
+:root{color-scheme:dark;--bg:#151617;--card:#1c1d1f;--line:#2b2d30;--line2:#3b3e42;--head:#202124;--hover:#2b2d31;--hl:#2a2818;--zebra:#202123;--upbg:#3b201d;--dnbg:#1a2b42;--tx:#e8e8e5;--tx2:#a9a9a4;--tx3:#71726d;--up:#ff6b5f;--dn:#5c9bff;--binance:#f0b90b;--bybit:#f7a600;--gate:#17e6a1;--t1:#ff79c6;--t2:#bd93f9;--t3:#6fd6e8;--gp:#4caf50;--gps:#00e676;--gn:#f44336;--gns:#ff1744;--gz:#888888}
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard',sans-serif;padding:20px;font-size:14px}
 .container{max-width:1750px;margin:0 auto}
@@ -52,6 +52,8 @@ td:has(>.up.em:first-child){background:var(--upbg)}td:has(>.dn.em:first-child){b
 .live-box{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 14px;margin-bottom:10px;font-size:14px}
 .live-box b{font-size:16px}.lb-sub{color:var(--tx2);font-size:12px;margin-left:6px}
 .gap-st{font-size:12px;color:var(--tx2);margin:-4px 0 10px}
+.gap-p{color:var(--gp)}.gap-n{color:var(--gn)}.gap-z{color:var(--gz)}.gap-ps{color:var(--gps)}.gap-ns{color:var(--gns)}.gap-t1{font-size:15px;font-weight:700}.gap-t2{font-size:17px;font-weight:800}.gap-t3{font-size:20px;font-weight:900}
+.past-tbl{width:auto;margin:6px 0 8px;font-size:12.5px;border:0;background:none}.past-tbl td{padding:2px 14px 2px 0;border:0;color:var(--tx);white-space:normal}
 td .kn{margin-left:6px;color:var(--tx3);font-size:11px;font-weight:400}
 td .asof,td .lst{display:inline-block;margin-left:5px;padding:0 4px;border:1px solid var(--line2);border-radius:3px;color:var(--tx2);font-size:10px;font-weight:600;vertical-align:middle}
 td .asof{cursor:help}
@@ -76,7 +78,8 @@ td .asof{cursor:help}
 <button class="tab" id="tabBnb28" onclick="switchTab('bnb28')">BNB 8/25 점검 28종</button>
 </div>
 <div id="bscInfo" style="display:none">
-<div class="freeze-banner"><b>빗썸 BNB Smart Chain 33종 입출금 일시중지 (예정)</b> — 2026.12.08(화) 09:00 KST 시작 · 11:30 노드 업그레이드 · 재개는 공지로 안내 (공지 1656031). <span class="fb-note">지난 두 번도 같은 형식: 4/28 09:00~17:10 (25종) · 8/25 09:00~16:00 (28종). 8/25 대비 추가 8종 AT·BB·BR·BTW·DEBIT·DNA·Q·ZEST, 빠진 3종 ACE(보안사고로 이미 중단)·D·HOOK. MONKY·PURSE 는 출금 전용(거래지원종료). 현재 지표 = 빗썸 내부지표(내부 유통량·전일 대비 변화율·24h 순입금·보유자·상위 10명 보유/거래비중) + CoinGecko 시총, 점수·갭·과거 실사 = 9/30 탭 이력.</span><br><span class="fb-note"><b>지난 두 번 실측 — 김프 거의 안 움직임</b> (15분봉, 같은 구간에 빗썸 전 종목 측정): BSC 코인 Δ김프 중앙값 4/28 0.48%p (측정 18/25종) · 8/25 0.78%p (24/28종), 같은 시간 입출금이 열려 있던 나머지 빗썸 코인 0.43 · 0.69%p로 차이 없음. 5%p 이상 튄 코인은 8/25 XTER +6.3%p (09:30, 당시 시총 $2M · 해외 무기한 없음) 하나, 3%p 이상은 4/28 IOST +3.9 (09:00) · 8/25 PUMPBTC +3.9 (09:15) 추가 — 모두 중지 첫 45분 안 (15분봉 종가 기준). 역현선 −3%p 이하는 두 번 모두 0종. 기본 정렬은 9/30 탭처럼 시총 작은 순.</span></div>
+<div class="freeze-banner"><b>빗썸 BNB Smart Chain 33종 입출금 일시중지 (예정)</b> — 2026.12.08(화) 09:00 KST 시작 · 11:30 노드 업그레이드 · <b>재개 19:30 예정</b> (18:21 공지 1656031). <span class="fb-note">지난 두 번도 같은 형식: 4/28 09:00~17:10 (25종) · 8/25 09:00~16:00 (28종). 8/25 대비 추가 8종 AT·BB·BR·BTW·DEBIT·DNA·Q·ZEST, 빠진 3종 ACE(보안사고로 이미 중단)·D·HOOK. MONKY·PURSE 는 출금 전용(거래지원종료). 현재 지표 = 빗썸 내부지표(내부 유통량·전일 대비 변화율·24h 순입금·보유자·상위 10명 보유/거래비중) + CoinGecko 시총, 점수·갭·과거 실사 = 9/30 탭 이력.</span><br><span class="fb-note"><b>지난 두 번 실측 — 김프 거의 안 움직임</b> (15분봉, 같은 구간에 빗썸 전 종목 측정): BSC 코인 Δ김프 중앙값 4/28 0.48%p (측정 18/25종) · 8/25 0.78%p (24/28종), 같은 시간 입출금이 열려 있던 나머지 빗썸 코인 0.43 · 0.69%p로 차이 없음. 5%p 이상 튄 코인은 8/25 XTER +6.3%p (09:30, 당시 시총 $2M · 해외 무기한 없음) 하나, 3%p 이상은 4/28 IOST +3.9 (09:00) · 8/25 PUMPBTC +3.9 (09:15) 추가 — 모두 중지 첫 45분 안 (15분봉 종가 기준). 역현선 −3%p 이하는 두 번 모두 0종. 기본 정렬은 9/30 탭처럼 시총 작은 순.</span></div>
+<div class="freeze-banner"><b>재개 12/8(화) 19:30 예정 — 18:21 재개 공지</b> (빗썸 공지 1656031). 과거 BSC 업그레이드 중지 12건과 비교하면: 2024년부터 이번까지 모두 당일 재개 (이번은 19:30 예정 기준), 이번이 가장 늦은 편 (그전 가장 늦은 건 2024-04-18 19:29 공지). 재개 공지 → 실제 재개는 이번 69분 (그전 확인된 3번은 28~34분). <div class="fb-note"><table class="past-tbl"><tr><td><b>날짜</b></td><td><b>중지</b></td><td><b>업그레이드</b></td><td><b>재개 공지</b></td><td><b>재개</b></td></tr><tr><td><b>12/8 (이번)</b></td><td>09:00</td><td>11:30</td><td><b>18:21</b></td><td><b>19:30 예정</b></td></tr><tr><td>2026-08-25</td><td>09:00</td><td>11:30</td><td>15:32</td><td>16:00</td></tr><tr><td>2026-04-28</td><td>09:00</td><td>11:30</td><td>16:36</td><td>17:10</td></tr><tr><td>2025-06-30</td><td>10:00</td><td>11:30</td><td>12:30</td><td>13:00</td></tr><tr><td>2025-03-20</td><td>10:00</td><td>11:00</td><td>—</td><td>15:00</td></tr><tr><td>2024-06-20</td><td>10:00</td><td>15:05</td><td>16:55</td><td>당일</td></tr><tr><td>2024-04-18</td><td>11:00</td><td>14:49</td><td>19:29</td><td>당일</td></tr><tr><td>2022~2023 (6건)</td><td>—</td><td>—</td><td>—</td><td><b>다음날 이후</b> 09:30·09:45·12:00·15:00·16:30 (1건 시각 미확인)</td></tr></table>· <b>당일 재개가 기본</b>: 2024년부터 이번까지 7번 모두 당일 (이번은 19:30 예정 기준 · 2024-04 BC 퓨전·메인넷 전환 4일은 성격이 달라 제외). 업그레이드 시각은 각 공지 본문의 예정 시각.<br>· <b>체인은 정상이었음</b>: 12/8 17:40 확인 BSC 블록 정상 생성 (약 0.45초 간격) → 늦어진 원인은 빗썸 노드 작업 쪽으로 보임. 공지의 업그레이드 링크가 새 노드 프로그램(reth-bsc v0.1.4, Jenner 하드포크)이라 노드 교체에 시간이 걸린 것으로 추정 (확인된 사실 아님).<br>· <b>업비트</b>: 이번엔 중지 공지 없음. 출처: 빗썸 입출금 공지 전수 (2021~, 12/8 18:32 확인).</div></div>
 <div class="live-box" id="liveBoxBsc"><span class="lb-sub">현재 동결상태 조회 중…</span></div>
 <div class="gap-st" id="gapSt">실시간 갭 연결 중…</div>
 </div>
@@ -126,12 +129,13 @@ td .asof{cursor:help}
 <span>색 단계 <span class="t1">핑크</span> › <span class="t2">보라</span> › <span class="t3">하늘</span> = 점수 70+ › 60+ › 50+ · MC $10M › 50M › 100M 미만 ($300M+ 회색) · 내부가치 10억 › 20억 미만</span>
 <span><span class="up">빨강</span> = 오름 (김프 확대 · 빗썸 유입) · 해외 선물 없음</span>
 <span><span class="dn">파랑</span> = 내림 (역현선 · 김프 축소 · 빗썸 유출)</span>
+<span class="bsc">실시간 갭 칸만 갭대시보드 색: <span class="gap-p">초록</span> = + (빗썸이 비쌈) · <span class="gap-n">빨강</span> = − (빗썸이 쌈) · |갭| 2·5·10% 넘을수록 크고 굵게 · ±0.05% 이내와 호가 멈춤은 회색</span>
 <span>갭전력 O = 38일간 해외대비 2%+ 갭 이력 (3/31·6/30 실사 검증상 예측력 없음)</span>
 </div>
 <table><thead><tr id="grpRow"></tr><tr id="colRow">
 <th class="c" data-g="종목" style="width:28px">#</th><th data-g="종목">코인</th>
 <th class="c bsc" data-g="종목" onclick="sortBy(event,'perp_n')" title="바이낸스·바이비트·Gate 에서 지금 거래 중인 USDT 무기한 (빌드 시점). 같은 티커라도 빗썸가와 0.8~1.25배 밖이면 다른 코인으로 보고 뺌. 없음 = 해외에서 공매도 헷지 불가. 9/30 정기실사 분석: 빗썸 김프 5%p↑ 비율이 무기한 없는 코인 30%·16%·7% (3/31·6/30·9/30) vs 있는 코인 8%·2%·2%. 지난 BSC 중지 두 번 모두 무기한 없던 BSC 코인은 XTER 하나 — 4/28 +0.8, 8/25 +6.3%p (유일한 5%p↑). 첫 클릭 = 없음 먼저.">해외 선물<small>USDT 무기한</small></th>
-<th class="c bsc" data-g="실시간 갭" title="갭 기준 선물 — 바이낸스 USDT 무기한, 없으면 바이비트 (갭대시보드 현선 선물 우선순위와 같음)">기준</th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_in')" title="진입갭 = (빗썸 매도1호가 ÷ 업비트 USDT 환율 − 선물 매수1호가) ÷ 선물 매수1호가. 갭대시보드 현선갭과 같은 식. + 빨강 = 빗썸이 비쌈 · − 파랑 = 빗썸이 쌈 · 회색 = 멈춤: 빗썸 호가 180초 · 선물 호가 90초 · 업비트 환율 180초 넘게 새 시각 없음 (바이비트는 3초마다 다시 보내므로 회색이면 끊긴 것), 정렬에서 뒤로">진입갭▼<small>실시간</small></th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_out')" title="청산갭 = (빗썸 매수1호가 ÷ 업비트 USDT 환율 − 선물 매도1호가) ÷ 선물 매도1호가">청산갭▼<small>실시간</small></th>
+<th class="c bsc" data-g="실시간 갭" title="갭 기준 선물 — 바이낸스 USDT 무기한, 없으면 바이비트 (갭대시보드 현선 선물 우선순위와 같음)">기준</th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_in')" title="진입갭 = (빗썸 매도1호가 ÷ 업비트 USDT 환율 − 선물 매수1호가) ÷ 선물 매수1호가. 갭대시보드 현선갭과 같은 식. + 초록 = 빗썸이 비쌈 · − 빨강 = 빗썸이 쌈 (갭대시보드와 같은 색 · |갭| 2·5·10% 넘을수록 크고 굵게) · 회색 = 멈춤: 빗썸 호가 180초 · 선물 호가 90초 · 업비트 환율 180초 넘게 새 시각 없음 (바이비트는 3초마다 다시 보내므로 회색이면 끊긴 것), 정렬에서 뒤로 · ±0.05% 이내 값도 회색 (멈춤이면 칸 툴팁에 '호가 멈춤')">진입갭▼<small>실시간</small></th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_out')" title="정리갭 = (빗썸 매수1호가 ÷ 업비트 USDT 환율 − 선물 매도1호가) ÷ 선물 매도1호가">정리갭▼<small>실시간</small></th>
 <th class="c" data-g="참고 지표" onclick="sortBy(event,'score')" title="펌핑예측 v2 — 3/31 데이터로 4/1 산출(9/30 탭도 같은 값). 실사 직전 점수 백테스트: 3/31(당시 v1 점수) 상위 20 중 5%p↑ 2개, 6/30(v2) 0개 (무작위 20종 1.3·0.5개) → 예측력 무작위 수준">점수▼</th>
 <th class="c" data-g="참고 지표" onclick="sortBy(event,'has_gap')" title="갭전력(과거 2%+ 갭 이력)·갭일·평균갭·최대갭은 3/31·6/30 실사 김프와 무관 (순위상관 −0.10~+0.02) → 예측력 없음">갭전력▼</th>
 <th class="r" data-g="보유 비중" onclick="sortBy(event,'bithumb_ratio')">빗썸비중▼<small>내부유통/전체유통</small></th>
@@ -333,7 +337,7 @@ arr.forEach(a=>{const ds=a.deposit_status===0,ws=a.withdrawal_status===0;if(ds||
 box.innerHTML='현재 '+cfg.label+' 입출금 제한 <b>'+any+cfg.countMarkup+' <span class="lb-sub">(둘다 '+both+' · 입금만 '+dep+' · 출금만 '+wd+') · 빗썸 실시간'+cfg.suffix+'</span>';
 }).catch(e=>{cfg.loaded=false;box.innerHTML='<span class="lb-sub">현재 동결상태 조회불가 (빗썸 API 응답 없음)</span>';});}
 // 실시간 현선갭 (BSC 탭) — 빗썸 KRW 1호가 · 업비트 KRW-USDT 체결가(환율) · 바이낸스(없으면 바이비트) USDT 무기한 1호가, 공개 WS 만 (키 없음)
-// 식·멈춤 기준은 갭대시보드 core/gap_calculator.py 와 같음: 진입 = 현물 ask vs 선물 bid, 청산 = 현물 bid vs 선물 ask, 원화 180초·선물 90초 (거래소 이벤트 시각 기준)
+// 식·멈춤 기준은 갭대시보드 core/gap_calculator.py 와 같음: 진입 = 현물 ask vs 선물 bid, 정리 = 현물 bid vs 선물 ask, 원화 180초·선물 90초 (거래소 이벤트 시각 기준)
 const LIVE={spot:{},fut:{},rate:null,on:{},started:false};
 // 빌더 perp_note 의 "바낸 1000FLOKI" 항목 (빌더 LOTS = ""·"1000" 뿐 → 코인 이름과 다르면 1000 묶음) — 제외·가격 없음 메모는 뒤에 글이 더 붙어 안 걸림
 function perpOf(r){for(const [name,ex] of [['바낸','binance'],['바빗','bybit']]){const m=(r.perp_note||'').match(new RegExp('(?:^| · )'+name+' (\\S+)(?= · |$)'));if(m)return {ex,name,sym:m[1]+'USDT',lot:m[1]===r.coin?1:1000}}return null}
@@ -341,10 +345,12 @@ function gapOf(r,now){const p=perpOf(r),s=LIVE.spot[r.coin],f=p&&LIVE.fut[p.sym]
 const fb=f.b/p.lot,fa=f.a/p.lot,k=v=>v.toLocaleString('ko-KR',{maximumFractionDigits:8}),age=[s.t,f.t,x.t].map(t=>Math.max(0,Math.round((now-t)/1e3)));
 return {in:(s.a/x.v-fb)/fb*100,out:(s.b/x.v-fa)/fa*100,stale:!(age[0]<=180&&age[1]<=90&&age[2]<=180),// 시각이 없으면(NaN) 멈춤 쪽으로
 tip:'빗썸 매도 ₩'+k(s.a)+' · 매수 ₩'+k(s.b)+' | '+p.name+' '+p.sym+' 매수 $'+k(fb)+' · 매도 $'+k(fa)+' | 환율 '+k(x.v)+'원 (업비트 USDT) | 호가 나이 빗썸 '+age[0]+'초 · 선물 '+age[1]+'초 · 환율 '+age[2]+'초'}}
+// 갭대시보드 dashboard/tabs/_shared.py gap_style 과 같음: |갭| 2·5·10% 를 넘을 때마다 한 단계 크고 굵게 (진한 초록·빨강), 그 아래는 초록·빨강, ±0.05% 이내 회색
+function gapCls(v){const t=[2,5,10].filter(x=>Math.abs(v)>x).length;return t?(v>0?'gap-ps':'gap-ns')+' gap-t'+t:v>0.05?'gap-p':v<-0.05?'gap-n':'gap-z'}
 function paintGaps(){const now=Date.now();
 for(const r of D_BSC1208){const g=gapOf(r,now);r.gap_in=g&&!g.stale?g.in:null;r.gap_out=g&&!g.stale?g.out:null;
 for(const [id,v] of [['gi-',g&&g.in],['go-',g&&g.out]]){const el=document.getElementById(id+r.coin);if(!el)continue;
-el.textContent=g?(v>0?'+':'')+v.toFixed(2)+'%':'';el.className='r bsc'+(!g?'':g.stale?' mu':v>0?' up':v<0?' dn':'');el.title=g?g.tip+(g.stale?' — 호가 멈춤 (회색)':''):''}}
+el.textContent=g?(v>0?'+':'')+v.toFixed(2)+'%':'';el.className='r bsc'+(!g?'':g.stale?' mu':' '+gapCls(v));el.title=g?g.tip+(g.stale?' — 호가 멈춤 (회색)':''):''}}
 const st=document.getElementById('gapSt'),nm={bithumb:'빗썸',upbit:'업비트 환율'+(LIVE.rate?' '+LIVE.rate.v.toLocaleString()+'원':''),binance:'바낸 선물',bybit:'바빗 선물'};
 if(st)st.textContent='실시간 갭 (0.5초마다 갱신) · '+Object.keys(LIVE.on).map(k=>nm[k]+(LIVE.on[k]===true?' 연결':LIVE.on[k]===false?' 끊김 — 다시 연결 중':' 연결 중')).join(' · ')}
 // 거래소 메시지 → 최신 1호가 · 시각은 거래소 이벤트 시각(ms)

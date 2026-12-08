@@ -180,8 +180,12 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     assert "\nswitchTab('bsc1208');\n</script>" in html  # 다음 이벤트 탭이 기본
     assert "isBsc=(w==='bsc1208')" in html and "if(isBsc){liveFreeze('bsc1208');startLive()}" in html
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
+    # 재개 시점 과거 사례 (2026-12-08 분석, 빗썸 입출금 공지 전수 · 18:21 재개 공지 → 19:30 재개 반영) — 표 머리글이 아니라 배너 안 작은 표 (<thead> 없음 → 아래 칸 개수 검사와 안 섞임)
+    past = html[html.index('<b>재개 12/8(화) 19:30 예정'):html.index('<div class="live-box" id="liveBoxBsc">')]
+    assert '<thead>' not in past and '<th' not in past and past.count('<tr>') == 9
+    assert '<tr><td>2026-04-28</td><td>09:00</td><td>11:30</td><td>16:36</td><td>17:10</td></tr>' in past
     head = html[html.index("<thead>"):html.index("</thead>")]
-    assert head.count('class="r bsc"') == 7  # 실시간 진입·청산갭 · 유통량 변화 · 4/28·8/25 Δ김프·역현선
+    assert head.count('class="r bsc"') == 7  # 실시간 진입·정리갭 · 유통량 변화 · 4/28·8/25 Δ김프·역현선
     assert head.count('class="c bsc"') == 2 and "<th data-g=\"종목\">코인</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
     assert html.count(",'bsc')+") == 4 and "'<td class=\"r bsc\">'+dcH+'</td>'+" in html
     assert "asof+'</td>'+\n'<td class=\"c bsc\" title=\"'+escapeHtml(r.perp_note||'')+'\">'+pfH+'</td>'+" in html
@@ -306,17 +310,25 @@ for(const s of ['<span class="t1 em">70</span>','<span class="t2 em">69</span>',
 
 def test_live_gap_matches_gap_dashboard_formula() -> None:
     """실시간 현선갭 (2026-12-08 사용자 요청): 빗썸 KRW 1호가 ÷ 업비트 USDT ↔ 바이낸스(없으면 바이비트) 무기한 1호가.
-    식은 갭대시보드 calculate_sf 와 같음 (진입 = 현물 ask vs 선물 bid, 청산 = 현물 bid vs 선물 ask, 선물가 대비 %).
+    식은 갭대시보드 calculate_sf 와 같음 (진입 = 현물 ask vs 선물 bid, 정리 = 현물 bid vs 선물 ask, 선물가 대비 %).
     멈춤 = 빗썸 180초 · 선물 90초 · 환율 180초 (거래소 이벤트 시각 기준) → 회색 + 정렬값 없음."""
     html = INDEX.read_text(encoding="utf-8")
     live = html[html.index("const LIVE="):html.index("function startLive")]
     assert "t>1e14?t/1e3:t" in html  # 빗썸 v1 WS timestamp μs → ms
     assert "wss://fstream.binance.com/public/stream?streams=" in html and "'orderbook.1.'+x[1].sym" in html
     assert "if(isBsc)paintGaps();" in html  # 새로 그린 칸을 바로 채움
+    css_tokens = html[html.index(":root{"):html.index("}", html.index(":root{"))]
+    for tok in ("--gp:#4caf50", "--gps:#00e676", "--gn:#f44336", "--gns:#ff1744", "--gz:#888888"):  # 갭대시보드 theme.py 와 같은 색
+        assert tok in css_tokens, tok
+    for rule in (".gap-t1{font-size:15px;font-weight:700}", ".gap-t2{font-size:17px;font-weight:800}", ".gap-t3{font-size:20px;font-weight:900}",
+                 ".gap-ps{color:var(--gps)}", ".gap-ns{color:var(--gns)}", ".gap-p{color:var(--gp)}", ".gap-n{color:var(--gn)}", ".gap-z{color:var(--gz)}",
+                 '<span class="bsc">실시간 갭 칸만 갭대시보드 색: <span class="gap-p">초록</span>'):  # 페이지 범례(빨강 = 오름)와 반대라 별도 범례
+        assert rule in html, rule  # 갭대시보드 _TIER_FONTS (15px Bold · 17px ExtraBold · 20px Black)
     script = live + """
 const assert=require('node:assert/strict');
 const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' vs '+b);
 const els={};var document={getElementById:id=>els[id]};
+for(const [v,c] of [[0,'gap-z'],[0.05,'gap-z'],[-0.05,'gap-z'],[0.06,'gap-p'],[-0.06,'gap-n'],[2,'gap-p'],[-2,'gap-n'],[2.01,'gap-ps gap-t1'],[5,'gap-ps gap-t1'],[10,'gap-ps gap-t2'],[-2.01,'gap-ns gap-t1'],[5.01,'gap-ps gap-t2'],[-7,'gap-ns gap-t2'],[10.01,'gap-ps gap-t3'],[-12,'gap-ns gap-t3']])assert.equal(gapCls(v),c,String(v));// gap_style: 초과(>) 기준
 const floki={coin:'FLOKI',perp_note:'바낸 1000FLOKI · 바빗 1000FLOKI · 게이트 FLOKI'};
 assert.deepEqual(perpOf(floki),{ex:'binance',name:'바낸',sym:'1000FLOKIUSDT',lot:1000});
 assert.deepEqual(perpOf({coin:'AEON',perp_note:'바빗 AEON · 게이트 AEON'}),{ex:'bybit',name:'바빗',sym:'AEONUSDT',lot:1});
@@ -346,7 +358,7 @@ LIVE.fut.BNBUSDT.t=now;LIVE.spot.BNB.t=now-1000;
 els['gi-BNB']={};els['go-BNB']={};els.gapSt={};LIVE.on={bithumb:true,binance:false,bybit:null};
 Date.now=()=>now;paintGaps();
 assert.equal(els['gi-BNB'].textContent,'+'+((608000/1352-449.25)/449.25*100).toFixed(2)+'%');
-assert.equal(els['gi-BNB'].className,'r bsc up');assert.equal(els['go-BNB'].className,'r bsc dn');
+assert.equal(els['gi-BNB'].className,'r bsc gap-p');assert.equal(els['go-BNB'].className,'r bsc gap-n');// +0.10% 초록 · −0.15% 빨강
 near(bnb.gap_in,g.in);
 assert.ok(els.gapSt.textContent.includes('빗썸 연결')&&els.gapSt.textContent.includes('바낸 선물 끊김')&&els.gapSt.textContent.includes('바빗 선물 연결 중'));
 Date.now=()=>now+100000;paintGaps();// 선물 멈춤 → 회색 · 정렬값 없음
