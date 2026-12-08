@@ -178,11 +178,11 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     assert [r["coin"] for r in rows] == NOTICE
     assert 'id="tabBsc"' in html and 'id="bscInfo"' in html and 'id="liveBoxBsc"' in html
     assert "\nswitchTab('bsc1208');\n</script>" in html  # 다음 이벤트 탭이 기본
-    assert "isBsc=(w==='bsc1208')" in html and "if(isBsc)liveFreeze('bsc1208')" in html
+    assert "isBsc=(w==='bsc1208')" in html and "if(isBsc){liveFreeze('bsc1208');startLive()}" in html
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
     head = html[html.index("<thead>"):html.index("</thead>")]
-    assert head.count('class="r bsc"') == 5  # 유통량 변화 · 4/28·8/25 Δ김프·역현선
-    assert head.count('class="c bsc"') == 1 and "<th data-g=\"종목\">코인</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
+    assert head.count('class="r bsc"') == 7  # 실시간 진입·청산갭 · 유통량 변화 · 4/28·8/25 Δ김프·역현선
+    assert head.count('class="c bsc"') == 2 and "<th data-g=\"종목\">코인</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
     assert html.count(",'bsc')+") == 4 and "'<td class=\"r bsc\">'+dcH+'</td>'+" in html
     assert "asof+'</td>'+\n'<td class=\"c bsc\" title=\"'+escapeHtml(r.perp_note||'')+'\">'+pfH+'</td>'+" in html
     assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 해외 선물 첫 클릭 = 없음 먼저
@@ -202,7 +202,7 @@ def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
     subprocess.run(["node", "--check", str(js)], check=True, capture_output=True, text=True)
     head = html[html.index("<thead>"):html.index("</thead>")]
     assert '<tr id="grpRow"></tr><tr id="colRow">' in head
-    assert head.count("<th ") == head.count("data-g=") == 34  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
+    assert head.count("<th ") == head.count("data-g=") == 37  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
     assert "buildGroups();renderStats(CUR);resetFilter();}" in html  # 탭마다 보이는 칸 기준으로 다시 묶음
     assert '<style id="grpSep"></style>' in html
     data_start = html.index("\nconst D=")
@@ -240,7 +240,7 @@ def test_render_keeps_dates_tooltips_and_low_scores() -> None:
     parts += [re.search(rf"function {n}\(.*?\}}\n", html, re.DOTALL) for n in ("deltaCell", "revCell", "maxKimp")]
     over = re.search(r"const OVER=.*?;\n", html)
     assert all(parts) and over
-    render = html[html.index("function render(d)"):html.index("let sortKeys")]
+    render = html[html.index("function render(d)"):html.index("let sortKeys")] + html[html.index("const LIVE="):html.index("function startLive")]
     script = over.group(0) + "".join(p.group(0) for p in parts) + render + """
 const assert=require('node:assert/strict');
 const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
@@ -279,12 +279,13 @@ def test_render_tier_colors_and_exchange_brand_colors() -> None:
     for rule in (".t1{color:var(--t1)}", ".t2{color:var(--t2)}", ".t3{color:var(--t3)}", ".ex-binance{color:var(--binance)}",
                  ".ex-bybit{color:var(--bybit)}", ".ex-gate{color:var(--gate)}", '<span class="t1">핑크</span>'):  # 색 규칙·범례가 지워지면 실패
         assert rule in html, rule
-    render = html[html.index("function render(d)"):html.index("let sortKeys")]
+    render = html[html.index("function render(d)"):html.index("let sortKeys")] + html[html.index("const LIVE="):html.index("function startLive")]
     script = "".join(c.group(0) + "\n" for c in consts) + "".join(p.group(0) for p in parts) + render + """
 const assert=require('node:assert/strict');
 const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
 var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true;
+var D_BSC1208=[];
 const rows=[
  {coin:'A',score:70,mc:9.7e6,mc_fmt:'$10M',internal_value:9.6e8,iv_fmt:'10억',perp_n:3,perp_ex:'바낸·바빗·게이트'},
  {coin:'B',score:69,mc:9.4e6,mc_fmt:'$9M',internal_value:9.4e8,iv_fmt:'9억',perp_n:0,perp_ex:''},
@@ -299,6 +300,57 @@ for(const s of ['<span class="t1 em">70</span>','<span class="t2 em">69</span>',
  '<td class="r t2">10억</td>','<td class="r t1">9억</td>','<td class="r">21억</td>','<td class="r t2">19억</td>','<td class="r"><span class="na">—</span></td>',
  '<span class="ex"><span class="ex-binance">바낸</span>·<span class="ex-bybit">바빗</span>·<span class="ex-gate">게이트</span></span>','<span class="up em">없음</span>','<td class="r mu">$300M</td>','<td class="r t1">5000만</td>','<span class="ex-binance">바낸</span>·<span class="">constructor</span>'])
  assert.ok(h.includes(s),s);
+"""
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+
+
+def test_live_gap_matches_gap_dashboard_formula() -> None:
+    """실시간 현선갭 (2026-12-08 사용자 요청): 빗썸 KRW 1호가 ÷ 업비트 USDT ↔ 바이낸스(없으면 바이비트) 무기한 1호가.
+    식은 갭대시보드 calculate_sf 와 같음 (진입 = 현물 ask vs 선물 bid, 청산 = 현물 bid vs 선물 ask, 선물가 대비 %).
+    멈춤 = 빗썸 180초 · 선물 90초 · 환율 180초 (거래소 이벤트 시각 기준) → 회색 + 정렬값 없음."""
+    html = INDEX.read_text(encoding="utf-8")
+    live = html[html.index("const LIVE="):html.index("function startLive")]
+    assert "t>1e14?t/1e3:t" in html  # 빗썸 v1 WS timestamp μs → ms
+    assert "wss://fstream.binance.com/public/stream?streams=" in html and "'orderbook.1.'+x[1].sym" in html
+    assert "if(isBsc)paintGaps();" in html  # 새로 그린 칸을 바로 채움
+    script = live + """
+const assert=require('node:assert/strict');
+const near=(a,b)=>assert.ok(Math.abs(a-b)<1e-9,a+' vs '+b);
+const els={};var document={getElementById:id=>els[id]};
+const floki={coin:'FLOKI',perp_note:'바낸 1000FLOKI · 바빗 1000FLOKI · 게이트 FLOKI'};
+assert.deepEqual(perpOf(floki),{ex:'binance',name:'바낸',sym:'1000FLOKIUSDT',lot:1000});
+assert.deepEqual(perpOf({coin:'AEON',perp_note:'바빗 AEON · 게이트 AEON'}),{ex:'bybit',name:'바빗',sym:'AEONUSDT',lot:1});
+assert.equal(perpOf({coin:'X',perp_note:'바낸 X 제외 (빗썸가가 2.00배 — 다른 코인) · 바빗 X'}).ex,'bybit');// 제외된 바이낸스는 안 씀
+assert.equal(perpOf({coin:'X',perp_note:'바낸 X 가격 없음 — 대조 못 함 · 게이트 X'}),null);
+assert.equal(perpOf({coin:'DEBIT',perp_note:'바이낸스·바이비트·Gate 에 USDT 무기한 없음'}),null);
+assert.equal(perpOf({coin:'1000X',perp_note:'바낸 1000X'}).lot,1);// 코인 이름 자체가 1000 으로 시작하면 묶음 아님
+ON.bithumb({type:'orderbook',code:'KRW-Z',orderbook_units:[{ask_price:2,bid_price:1}],timestamp:1796719349162791});assert.equal(LIVE.spot.Z.t,1796719349162.791);// μs → ms
+ON.binance({stream:'zusdt@bookTicker',data:{s:'ZUSDT',b:'1.5',a:'1.6',E:1796719352069,T:1}});assert.deepEqual(LIVE.fut.ZUSDT,{b:1.5,a:1.6,t:1796719352069});// 이벤트 시각 E
+ON.bybit({topic:'orderbook.1.YUSDT',ts:7,type:'delta',data:{s:'YUSDT',b:[['1','0']],a:[['2','1']]}});assert.equal(LIVE.fut.YUSDT,undefined);// delta 는 안 받음
+ON.bybit({topic:'orderbook.1.YUSDT',ts:7,type:'snapshot',data:{s:'YUSDT',b:[['1','5']],a:[['2','1']]}});assert.deepEqual(LIVE.fut.YUSDT,{b:1,a:2,t:7});
+ON.upbit({type:'ticker',code:'KRW-USDT',trade_price:1352,timestamp:9});assert.deepEqual(LIVE.rate,{v:1352,t:9});
+const now=1796719352000,bnb={coin:'BNB',perp_note:'바낸 BNB · 바빗 BNB · 게이트 BNB'};
+var D_BSC1208=[bnb,floki];
+LIVE.rate={v:1352,t:now};LIVE.spot.BNB={a:608000,b:606500,t:now-1000};LIVE.fut.BNBUSDT={b:449.25,a:449.26,t:now};
+let g=gapOf(bnb,now);
+near(g.in,(608000/1352-449.25)/449.25*100);near(g.out,(606500/1352-449.26)/449.26*100);assert.equal(g.stale,false);
+assert.ok(g.tip.includes('바낸 BNBUSDT')&&g.tip.includes('빗썸 1초'));
+LIVE.spot.FLOKI={a:0.0194,b:0.0193,t:now};LIVE.fut['1000FLOKIUSDT']={b:14.3,a:14.31,t:now};
+near(gapOf(floki,now).in,(0.0194/1352-0.0143)/0.0143*100);// 1000 묶음은 ÷1000
+assert.equal(gapOf(bnb,now+180000).stale,true);// 선물 90초 넘음
+LIVE.fut.BNBUSDT.t=LIVE.rate.t=now+178000;assert.equal(gapOf(bnb,now+179000).stale,false);// 빗썸 180초 = 아직
+assert.equal(gapOf(bnb,now+181001).stale,true);// 빗썸만 180초 넘음
+LIVE.spot.BNB.t=now;LIVE.fut.BNBUSDT.t=now;LIVE.rate.t=now-181000;assert.equal(gapOf(bnb,now).stale,true);// 환율 180초 넘음
+LIVE.rate.t=now;LIVE.fut.BNBUSDT.t=undefined;assert.equal(gapOf(bnb,now).stale,true);// 시각 없음 = 멈춤
+LIVE.fut.BNBUSDT.t=now;LIVE.spot.BNB.t=now-1000;
+els['gi-BNB']={};els['go-BNB']={};els.gapSt={};LIVE.on={bithumb:true,binance:false,bybit:null};
+Date.now=()=>now;paintGaps();
+assert.equal(els['gi-BNB'].textContent,'+'+((608000/1352-449.25)/449.25*100).toFixed(2)+'%');
+assert.equal(els['gi-BNB'].className,'r bsc up');assert.equal(els['go-BNB'].className,'r bsc dn');
+near(bnb.gap_in,g.in);
+assert.ok(els.gapSt.textContent.includes('빗썸 연결')&&els.gapSt.textContent.includes('바낸 선물 끊김')&&els.gapSt.textContent.includes('바빗 선물 연결 중'));
+Date.now=()=>now+100000;paintGaps();// 선물 멈춤 → 회색 · 정렬값 없음
+assert.equal(els['gi-BNB'].className,'r bsc mu');assert.equal(els['go-BNB'].className,'r bsc mu');assert.equal(bnb.gap_in,null);assert.equal(bnb.gap_out,null);
 """
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
 
