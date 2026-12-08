@@ -180,8 +180,8 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     assert "\nswitchTab('bsc1208');\n</script>" in html  # 다음 이벤트 탭이 기본
     assert "isBsc=(w==='bsc1208')" in html and "if(isBsc){liveFreeze('bsc1208');startLive()}" in html
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
-    # 재개 시점 과거 사례 (2026-12-08 분석, 빗썸 입출금 공지 전수 · 18:21 재개 공지 → 19:30 재개 반영) — 표 머리글이 아니라 배너 안 작은 표 (<thead> 없음 → 아래 칸 개수 검사와 안 섞임)
-    past = html[html.index('<b>재개 12/8(화) 19:30 예정'):html.index('<div class="live-box" id="liveBoxBsc">')]
+    # 재개 시점 과거 사례 (2026-12-08 분석, 빗썸 입출금 공지 전수 · 18:21 재개 공지 → 19:30 재개 완료) — 표 머리글이 아니라 배너 안 작은 표 (<thead> 없음 → 아래 칸 개수 검사와 안 섞임)
+    past = html[html.index('<b>재개 완료 12/8(화) 19:30'):html.index('<div class="live-box" id="liveBoxBsc">')]
     assert '<thead>' not in past and '<th' not in past and past.count('<tr>') == 9
     assert '<tr><td>2026-04-28</td><td>09:00</td><td>11:30</td><td>16:36</td><td>17:10</td></tr>' in past
     head = html[html.index("<thead>"):html.index("</thead>")]
