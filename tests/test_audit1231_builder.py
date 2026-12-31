@@ -40,6 +40,7 @@ def test_index_tab_is_wired_and_cells_render() -> None:
     assert all(r["cond_n"] == (len(r["cond"].split(" · ")) if r["cond"] else 0) for r in rows)
     assert "\nswitchTab('audit1231');\n</script>" in html  # 다음 이벤트 탭이 기본
     assert "1656395" in html and "6926" in html
+    assert html.count("url(data:image/png;base64,") == 2 and 'aria-label="빗썸"' in html and 'aria-label="업비트"' in html  # 상장 거래소 로고
     # 시안 B: 숨기는 칸 번호가 머리글 순서와 맞는지 (칸을 더하면 여기서 걸림)
     ths = re.findall(r"<th [^>]*>([^<]*)", html[html.index('<tr id="colRow">'):html.index("</thead>")])
     assert ths[15:17] == ["점수▼", "갭전력▼"] and ths[25:27] == ["고래거래", "갭일"] and "#tb td:nth-child(n+27){display:none}" in html
