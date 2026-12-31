@@ -3,16 +3,18 @@
 # requires-python = ">=3.13"
 # dependencies = ["pypdf", "cryptography"]
 # ///
-"""9/30 정기실사 탭 0단계 — 종목 우주 확정 + CoinGecko ID 가격 대조 검증 + 업비트 7/1 실사보고서 파싱.
+"""정기실사 탭 0단계 — 종목 우주 확정 + CoinGecko ID 가격 대조 검증 + 업비트 분기 실사보고서 파싱.
+`--event=0930`(기본, 7/1 보고서) / `--event=1231`(10/1 보고서, 기존 매핑 = 9/30 우주 + 12/8 BSC 검증분).
 
 우주 = 빗썸 KRW ∪ 업비트 KRW (v1 market/all).
 CoinGecko ID는 국내 KRW 현재가 / (CoinGecko USD × 빗썸 USDT/KRW) 비율이 0.8~1.25 인 후보만 채택
 (8/25 BNB28 때 28종 중 5종 오매핑 재발 방지). 기존 gecko_map 이 통과하면 우선.
-출력: audit0930_universe.json, upbit_report_0701.json
-주의: cg_markets_cache.json 은 만료가 없다 — 다른 날 다시 돌릴 때는 지우고 실행 (시총·유통량이 캐시 시점에 고정).
+출력: audit{event}_universe.json, upbit_report_{기준일}.json
+주의: cg_markets_cache*.json 은 만료가 없다 — 다른 날 다시 돌릴 때는 지우고 실행 (시총·유통량이 캐시 시점에 고정).
 """
 import json
 import re
+import sys
 import time
 import urllib.error
 import urllib.request
@@ -23,11 +25,12 @@ from urllib.parse import quote
 DIR = Path(__file__).resolve().parent
 UA = {"User-Agent": "Mozilla/5.0", "Accept": "application/json"}
 CG = "https://api.coingecko.com/api/v3"
-UPBIT_REPORT = "https://static.upbit.com/reports/upbit_asset_report_202607_en.pdf"
+# 실사 → (업비트 분기 보고서 연월, 기준일). 분기 보고서만 전 종목, 월간본은 25종뿐
+REPORTS = {"0930": ("202607", "0701"), "1231": ("202610", "1001")}
 PARITY = (0.8, 1.25)
 SYMBOL_ALIAS = {"MET2": "MET", "META2": "META", "UP2": "UP"}  # 거래소 심볼 ≠ CoinGecko 심볼
 STABLES = {"USDT", "USDC", "USD1", "PYUSD", "RLUSD", "EURC", "USDG", "USDE", "USDS", "DAI",
-           "FDUSD", "TUSD", "USD0", "JPYC", "USDQ", "USDF"}
+           "FDUSD", "TUSD", "USD0", "JPYC", "USDQ", "USDF", "OUSD"}
 
 
 def get(url: str, retries: int = 6):
@@ -66,11 +69,11 @@ def norm(name: str) -> str:
     return re.sub(r"[^a-z0-9]", "", (name or "").lower())
 
 
-def parse_upbit_report() -> dict[str, int]:
+def parse_upbit_report(month: str) -> dict[str, int]:
     from pypdf import PdfReader
-    pdf = DIR / "upbit_asset_report_202607_en.pdf"
+    pdf = DIR / f"upbit_asset_report_{month}_en.pdf"
     if not pdf.exists():
-        req = urllib.request.Request(UPBIT_REPORT, headers={"User-Agent": "Mozilla/5.0"})
+        req = urllib.request.Request(f"https://static.upbit.com/reports/{pdf.name}", headers={"User-Agent": "Mozilla/5.0"})
         pdf.write_bytes(urllib.request.urlopen(req, timeout=60).read())
     text = "\n".join(p.extract_text() or "" for p in PdfReader(pdf).pages)
     rows: dict[str, int] = {}
@@ -82,6 +85,9 @@ def parse_upbit_report() -> dict[str, int]:
 
 
 def main() -> None:
+    event = next((a.split("=", 1)[1] for a in sys.argv if a.startswith("--event=")), "0930")
+    month, report_day = REPORTS[event]
+    tag = "" if event == "0930" else f"_{event}"
     bithumb = krw_markets("https://api.bithumb.com")
     upbit = krw_markets("https://api.upbit.com")
     symbols = sorted(set(bithumb) | set(upbit))
@@ -92,9 +98,13 @@ def main() -> None:
     gecko_map: dict[str, str] = json.loads((DIR / "gecko_map.json").read_text())
     from bnb28_event import GECKO_ID as BNB28_VERIFIED  # 8/25 가격 대조 검증 완료분
     gecko_map.update(BNB28_VERIFIED)
+    if event != "0930":
+        from build_bsc1208 import GECKO as BSC1208_VERIFIED  # 12/4 가격·컨트랙트 대조분
+        gecko_map.update({u["coin"]: u["gecko_id"] for u in json.loads((DIR / "audit0930_universe.json").read_text())
+                          if u["gecko_id"]} | BSC1208_VERIFIED)
     usdt_krw = bprice["USDT"]
     # CoinGecko 무료 한도가 빡빡하고 이 IP에서 /coins/markets 는 403 (2026-09-29) → simple/price + 파일 캐시
-    cache, list_cache = DIR / "cg_markets_cache.json", DIR / "cg_coins_list.json"
+    cache, list_cache = DIR / f"cg_markets_cache{tag}.json", DIR / f"cg_coins_list{tag}.json"
     markets: dict[str, dict] = json.loads(cache.read_text()) if cache.exists() else {}
     if not list_cache.exists():
         list_cache.write_text(json.dumps(get(f"{CG}/coins/list")))
@@ -177,9 +187,9 @@ def main() -> None:
             "cg_last_updated": choice[2].get("last_updated") if choice else None,
         })
 
-    report = parse_upbit_report()
-    (DIR / "upbit_report_0701.json").write_text(json.dumps(report, indent=1) + "\n")
-    (DIR / "audit0930_universe.json").write_text(json.dumps(universe, ensure_ascii=False, indent=1) + "\n")
+    report = parse_upbit_report(month)
+    (DIR / f"upbit_report_{report_day}.json").write_text(json.dumps(report, indent=1) + "\n")
+    (DIR / f"audit{event}_universe.json").write_text(json.dumps(universe, ensure_ascii=False, indent=1) + "\n")
     st: dict[str, int] = {}
     for u in universe:
         st[u["id_status"]] = st.get(u["id_status"], 0) + 1

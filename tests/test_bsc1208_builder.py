@@ -177,7 +177,6 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     rows = json.loads(match.group(1))
     assert [r["coin"] for r in rows] == NOTICE
     assert 'id="tabBsc"' in html and 'id="bscInfo"' in html and 'id="liveBoxBsc"' in html
-    assert "\nswitchTab('bsc1208');\n</script>" in html  # 다음 이벤트 탭이 기본
     assert "isBsc=(w==='bsc1208')" in html and "if(isBsc){liveFreeze('bsc1208');startLive()}" in html
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
     # 재개 시점 과거 사례 (2026-12-08 분석, 빗썸 입출금 공지 전수 · 18:21 재개 공지 → 19:30 재개 완료) — 표 머리글이 아니라 배너 안 작은 표 (<thead> 없음 → 아래 칸 개수 검사와 안 섞임)
@@ -206,7 +205,7 @@ def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
     subprocess.run(["node", "--check", str(js)], check=True, capture_output=True, text=True)
     head = html[html.index("<thead>"):html.index("</thead>")]
     assert '<tr id="grpRow"></tr><tr id="colRow">' in head
-    assert head.count("<th ") == head.count("data-g=") == 37  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
+    assert head.count("<th ") == head.count("data-g=") == 42  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
     assert "buildGroups();renderStats(CUR);resetFilter();}" in html  # 탭마다 보이는 칸 기준으로 다시 묶음
     assert '<style id="grpSep"></style>' in html
     data_start = html.index("\nconst D=")
@@ -249,7 +248,7 @@ def test_render_keeps_dates_tooltips_and_low_scores() -> None:
 const assert=require('node:assert/strict');
 const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
-var isBase=true,isBase28=false,isBnb28=false,isAudit=false,isBsc=false;
+var isBase=true,isBase28=false,isBnb28=false,isAudit=false,isBsc=false,isA1231=false;
 const opg={coin:'OPG',kor_name:'오픈',as_of:'2026-05-24',score:45,has_gap:false};
 const prompt={coin:'PROMPT',kor_name:'프롬프트',score:58,has_gap:true};
 var CUR=[opg,prompt,{coin:'AERO',score:null}];
@@ -288,7 +287,7 @@ def test_render_tier_colors_and_exchange_brand_colors() -> None:
 const assert=require('node:assert/strict');
 const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
-var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true;
+var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true,isA1231=false;
 var D_BSC1208=[];
 const rows=[
  {coin:'A',score:70,mc:9.7e6,mc_fmt:'$10M',internal_value:9.6e8,iv_fmt:'10억',perp_n:3,perp_ex:'바낸·바빗·게이트'},

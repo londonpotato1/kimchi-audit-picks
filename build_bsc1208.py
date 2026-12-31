@@ -131,12 +131,13 @@ def fetch_perps() -> dict[str, dict[str, float]]:
         raise SystemExit(f"해외 무기한 목록 실패 — {exc}") from exc
 
 
-def match_perps(sym: str, usd: float, perps: dict[str, dict[str, float]]) -> tuple[list[str], list[str]]:
+def match_perps(sym: str, usd: float, perps: dict[str, dict[str, float]],
+                lots: tuple[tuple[str, int], ...] = LOTS) -> tuple[list[str], list[str]]:
     """빗썸 USD 가격과 맞는 무기한 → (거래소 약칭, 툴팁 메모). 가격이 PARITY 밖이면 같은 티커의 다른 코인."""
     found: list[str] = []
     notes: list[str] = []
     for ex, short in PERP_EX.items():
-        for prefix, lot in LOTS:
+        for prefix, lot in lots:
             price = perps[ex].get(prefix + sym)
             if price is None:
                 continue

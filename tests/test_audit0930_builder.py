@@ -262,7 +262,7 @@ def test_index_audit_tab_is_wired() -> None:
 
     assert 'id="tabAudit"' in html and 'id="auditInfo"' in html and 'id="liveBoxAudit"' in html
     assert "onclick=\"switchTab('audit0930')\"" in html  # 기본 탭은 2026-12-04 부터 12/8 BSC 탭
-    assert "isAudit=(w==='audit0930')" in html and "if(isAudit)liveFreeze('audit')" in html
+    assert "isAudit=(w==='audit0930'||w==='audit1231')" in html and "if(isAudit)liveFreeze(isA1231?'audit1231':'audit')" in html
     assert len(coins) == len(set(coins))
     assert not any(r["stable"] for r in rows)
     by = {r["coin"]: r for r in rows}
