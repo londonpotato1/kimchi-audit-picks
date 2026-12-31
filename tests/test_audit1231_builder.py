@@ -42,7 +42,7 @@ def test_index_tab_is_wired_and_cells_render() -> None:
     assert "1656395" in html and "6926" in html
     # 시안 B: 숨기는 칸 번호가 머리글 순서와 맞는지 (칸을 더하면 여기서 걸림)
     ths = re.findall(r"<th [^>]*>([^<]*)", html[html.index('<tr id="colRow">'):html.index("</thead>")])
-    assert ths[11:13] == ["점수▼", "갭전력▼"] and ths[21:23] == ["고래거래", "갭일"] and "#tb td:nth-child(n+23){display:none}" in html
+    assert ths[15:17] == ["점수▼", "갭전력▼"] and ths[25:27] == ["고래거래", "갭일"] and "#tb td:nth-child(n+27){display:none}" in html
     cells = re.search(r"function condCells\(r\)\{.*?</td>'\}\n", html, re.DOTALL).group(0)
     funcs = "".join(re.search(rf"function {n}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL).group(0) for n in ("known", "escapeHtml"))
     script = funcs + cells + """
@@ -54,3 +54,25 @@ h=condCells({cond_n:0,cond:'',base24:40.2,guard:true,ret24:null,past_max:null,bt
 assert.ok(h.includes('class="mu">0<')&&h.includes('+40%⚠')&&h.includes('막힘')&&h.includes('유의'));
 """
     subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+
+
+def test_audit_result_line_counts_hits_by_condition() -> None:
+    html = INDEX.read_text(encoding="utf-8")
+    funcs = "".join(re.search(rf"function {n}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL).group(0) for n in ("known", "auditResult"))
+    script = funcs + """
+const assert=require('node:assert/strict');
+assert.equal(auditResult([{coin:'A',cond_n:2}]),null);// 실사 전에는 아무것도 안 보임
+const t=auditResult([{coin:'A',cond_n:3,a1231_bt:12.4,a1231_up:null},{coin:'B',cond_n:2,a1231_bt:1},{coin:'C',cond_n:0,a1231_bt:5,a1231_up:7},{coin:'D',cond_n:0,a1231_bt:null}]);
+assert.ok(t.includes('빗썸 2종: A +12 · C +5')&&t.includes('업비트 1종: C +7'),t);
+assert.ok(t.includes('2개 이상 1/2 (50.0%)')&&t.includes('1개 0/0')&&t.includes('0개 1/1 (100.0%)'),t);
+"""
+    subprocess.run(["node", "-e", script], check=True, capture_output=True, text=True)
+
+
+def test_results_only_keeps_snapshot(monkeypatch) -> None:
+    rows = [{"coin": "A", "upbit_symbol": "A2", "cond_n": 2, "mc": 1.0}]
+    meas = {("1231", "premium", "bithumb", "A"): {"delta": 9.0, "max_prem": 9.5, "max_time": "12-31 17:15", "source": "gate", "pre_delta": 0.1, "pre_time": "x"},
+            ("1231", "futures_premium", "upbit", "A2"): {"rev_delta": -4.0, "min_prem": -4.2, "min_time": "y", "source": "gate_perp"}}
+    monkeypatch.setattr(b.a0930, "load_measurements", lambda results: meas)
+    r = b.add_results(rows)[0]
+    assert (r["mc"], r["a1231_bt"], r["a1231_bt_time"], r["a1231_up"], r["rev1231_up"]) == (1.0, 9.0, "12-31 17:15", None, -4.0)

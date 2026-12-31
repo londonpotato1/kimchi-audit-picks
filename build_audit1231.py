@@ -15,9 +15,11 @@
 ② 24h 평균 김프 상위 10% 17.4 vs 3.6 ③ 과거 실사 5%p↑ 이력 6.6 vs 2.6 (6/30·9/30) ④ 24h +10%↑ 20.7 vs 4.6
 → 해당 개수 0개 2.6% · 1개 9.2% · 2개 이상 22.6% (세 실사 모두 같은 순서)
 실행: uv run build_audit1231.py
+      uv run build_audit1231.py --results-only  — 실사 뒤 결과 칸만 추가 (실사 전 값은 그대로 둬야 적중을 셀 수 있음)
 """
 import json
 import re
+import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -32,6 +34,8 @@ PAST = ("0331", "0630", "0930")
 PUMP = 5.0  # %p — 튀었다고 보는 기준 (평상시 하루 대조군에서는 빗썸 400여 종 중 2~3종)
 RET = 10.0
 LOTS = (("", 1), ("1000", 1_000), ("10000", 10_000), ("1000000", 1_000_000), ("1M", 1_000_000))
+RESULTS = (("1231", "premium", "bithumb", "a1231_bt"), ("1231", "premium", "upbit", "a1231_up"),
+           ("1231", "futures_premium", "bithumb", "rev1231_bt"), ("1231", "futures_premium", "upbit", "rev1231_up"))
 PERP_NAME = {"PROS": "PHAROS", "MET2": "MET", "META2": "META", "UP2": "UP", "MEME2": "MEME"}  # 국내 심볼 ≠ 해외 무기한
 
 
@@ -126,8 +130,23 @@ def build_rows() -> list[dict]:
     return rows
 
 
+def add_results(rows: list[dict]) -> list[dict]:
+    meas = a0930.load_measurements(RESULTS)
+    for r in rows:
+        a0930.fill_results(r, meas, r["coin"], r["upbit_symbol"], RESULTS)
+    a0930.validate(rows)
+    ok = [r for r in rows if r["a1231_bt"] is not None]
+    for name, hit in (("0개", lambda n: n == 0), ("1개", lambda n: n == 1), ("2개 이상", lambda n: n >= 2)):
+        s = [r for r in ok if hit(r["cond_n"])]
+        print(f"  조건 {name}: {sum(r['a1231_bt'] >= PUMP for r in s)}/{len(s)}")
+    return rows
+
+
 def main() -> None:
-    rows = build_rows()
+    if "--results-only" in sys.argv:
+        rows = add_results(json.loads((DIR / "data_audit1231.json").read_text()))
+    else:
+        rows = build_rows()
     (DIR / "data_audit1231.json").write_text(json.dumps(rows, ensure_ascii=False, indent=1) + "\n")
     html = (DIR / "index.html").read_text(encoding="utf-8")
     head, tail = html.split("\nconst D_AUDIT1231=", 1) if "\nconst D_AUDIT1231=" in html else html.split("\nconst D_AUDIT0930=", 1)

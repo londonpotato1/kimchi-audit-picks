@@ -108,9 +108,9 @@ RESULTS = (("0630", "premium", "bithumb", "a0630_bt"), ("0630", "premium", "upbi
            ("0930", "futures_premium", "bithumb", "rev0930_bt"), ("0930", "futures_premium", "upbit", "rev0930_up"))
 
 
-def load_measurements() -> dict:
+def load_measurements(results: tuple = RESULTS) -> dict:
     meas = {}
-    for event, kind in sorted({(event, kind) for event, kind, _, _ in RESULTS}):
+    for event, kind in sorted({(event, kind) for event, kind, _, _ in results}):
         path = DIR / f"audit_{event}_{kind}.json"
         if not path.exists():  # 없으면 기존 결과 컬럼이 조용히 빈칸으로 덮여 공개됨
             flag = " --futures" if kind == "futures_premium" else ""
@@ -119,8 +119,8 @@ def load_measurements() -> dict:
     return meas
 
 
-def fill_results(row: Row, meas: dict, coin: str, up_sym: str | None) -> None:
-    for event, kind, ex, prefix in RESULTS:
+def fill_results(row: Row, meas: dict, coin: str, up_sym: str | None, results: tuple = RESULTS) -> None:
+    for event, kind, ex, prefix in results:
         m = meas.get((event, kind, ex, coin if ex == "bithumb" else up_sym))
         if kind == "futures_premium":  # 역현선 = 중지 중 국내 현물이 해외 무기한보다 싸진 폭 (평소 대비, 음수)
             row.update({prefix: m and m["rev_delta"], f"{prefix}_min": m and m["min_prem"],
@@ -128,7 +128,7 @@ def fill_results(row: Row, meas: dict, coin: str, up_sym: str | None) -> None:
             continue
         row.update({prefix: m and m["delta"], f"{prefix}_max": m and m["max_prem"],
                     f"{prefix}_time": m and m["max_time"], f"{prefix}_src": m and m["source"]})
-        if event == "0930":  # 직전 3시간 지표는 9/30 측정부터 있음
+        if event in ("0930", "1231"):  # 직전 3시간 지표는 9/30 측정부터 있음
             row.update({f"{prefix}_pre": m and m.get("pre_delta"), f"{prefix}_pre_time": m and m.get("pre_time")})
 
 

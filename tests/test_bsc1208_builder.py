@@ -177,7 +177,7 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     rows = json.loads(match.group(1))
     assert [r["coin"] for r in rows] == NOTICE
     assert 'id="tabBsc"' in html and 'id="bscInfo"' in html and 'id="liveBoxBsc"' in html
-    assert "isBsc=(w==='bsc1208')" in html and "if(isBsc){liveFreeze('bsc1208');startLive()}" in html
+    assert "isBsc=(w==='bsc1208')" in html and "if(isBsc)liveFreeze('bsc1208');if(isBsc||isA1231)startLive();" in html
     assert "net:'BSC',total:33,countMarkup:'/33</b>'" in html
     # 재개 시점 과거 사례 (2026-12-08 분석, 빗썸 입출금 공지 전수 · 18:21 재개 공지 → 19:30 재개 완료) — 표 머리글이 아니라 배너 안 작은 표 (<thead> 없음 → 아래 칸 개수 검사와 안 섞임)
     past = html[html.index('<b>재개 완료 12/8(화) 19:30'):html.index('<div class="live-box" id="liveBoxBsc">')]
@@ -205,7 +205,7 @@ def test_index_design_b_groups_and_two_colors(tmp_path: Path) -> None:
     subprocess.run(["node", "--check", str(js)], check=True, capture_output=True, text=True)
     head = html[html.index("<thead>"):html.index("</thead>")]
     assert '<tr id="grpRow"></tr><tr id="colRow">' in head
-    assert head.count("<th ") == head.count("data-g=") == 42  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
+    assert head.count("<th ") == head.count("data-g=") == 46  # 모든 칸이 묶음에 속함 → 윗줄이 빠짐없이 덮음
     assert "buildGroups();renderStats(CUR);resetFilter();}" in html  # 탭마다 보이는 칸 기준으로 다시 묶음
     assert '<style id="grpSep"></style>' in html
     data_start = html.index("\nconst D=")
@@ -288,7 +288,6 @@ const assert=require('node:assert/strict');
 const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
 var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true,isA1231=false;
-var D_BSC1208=[];
 const rows=[
  {coin:'A',score:70,mc:9.7e6,mc_fmt:'$10M',internal_value:9.6e8,iv_fmt:'10억',perp_n:3,perp_ex:'바낸·바빗·게이트'},
  {coin:'B',score:69,mc:9.4e6,mc_fmt:'$9M',internal_value:9.4e8,iv_fmt:'9억',perp_n:0,perp_ex:''},
@@ -314,8 +313,8 @@ def test_live_gap_matches_gap_dashboard_formula() -> None:
     html = INDEX.read_text(encoding="utf-8")
     live = html[html.index("const LIVE="):html.index("function startLive")]
     assert "t>1e14?t/1e3:t" in html  # 빗썸 v1 WS timestamp μs → ms
-    assert "wss://fstream.binance.com/public/stream?streams=" in html and "'orderbook.1.'+x[1].sym" in html
-    assert "if(isBsc)paintGaps();" in html  # 새로 그린 칸을 바로 채움
+    assert "wss://fstream.binance.com/public/ws'" in html and "'orderbook.1.'+x[1].sym" in html
+    assert "if(isBsc||isA1231)paintGaps();" in html  # 새로 그린 칸을 바로 채움
     css_tokens = html[html.index(":root{"):html.index("}", html.index(":root{"))]
     for tok in ("--gp:#4caf50", "--gps:#00e676", "--gn:#f44336", "--gns:#ff1744", "--gz:#888888"):  # 갭대시보드 theme.py 와 같은 색
         assert tok in css_tokens, tok
@@ -334,14 +333,14 @@ assert.deepEqual(perpOf({coin:'AEON',perp_note:'바빗 AEON · 게이트 AEON'})
 assert.equal(perpOf({coin:'X',perp_note:'바낸 X 제외 (빗썸가가 2.00배 — 다른 코인) · 바빗 X'}).ex,'bybit');// 제외된 바이낸스는 안 씀
 assert.equal(perpOf({coin:'X',perp_note:'바낸 X 가격 없음 — 대조 못 함 · 게이트 X'}),null);
 assert.equal(perpOf({coin:'DEBIT',perp_note:'바이낸스·바이비트·Gate 에 USDT 무기한 없음'}),null);
-assert.equal(perpOf({coin:'1000X',perp_note:'바낸 1000X'}).lot,1);// 코인 이름 자체가 1000 으로 시작하면 묶음 아님
+assert.equal(perpOf({coin:'1000X',perp_note:'바낸 1000X'}).lot,1);assert.equal(perpOf({coin:'PROS',perp_note:'바낸 PHAROS'}).lot,1);assert.equal(perpOf({coin:'MOG',perp_note:'바낸 1000000MOG · 바빗 1000000MOG'}).lot,1e6);assert.equal(perpOf({coin:'BABYDOGE',perp_note:'바낸 1MBABYDOGE'}).lot,1e6);// 코인 이름 자체가 1000 으로 시작하면 묶음 아님
 ON.bithumb({type:'orderbook',code:'KRW-Z',orderbook_units:[{ask_price:2,bid_price:1}],timestamp:1796719349162791});assert.equal(LIVE.spot.Z.t,1796719349162.791);// μs → ms
-ON.binance({stream:'zusdt@bookTicker',data:{s:'ZUSDT',b:'1.5',a:'1.6',E:1796719352069,T:1}});assert.deepEqual(LIVE.fut.ZUSDT,{b:1.5,a:1.6,t:1796719352069});// 이벤트 시각 E
+ON.binance({result:null,id:1});ON.binance({e:'bookTicker',s:'ZUSDT',b:'1.5',a:'1.6',E:1796719352069,T:1});assert.deepEqual(LIVE.fut.ZUSDT,{b:1.5,a:1.6,t:1796719352069});// 이벤트 시각 E
 ON.bybit({topic:'orderbook.1.YUSDT',ts:7,type:'delta',data:{s:'YUSDT',b:[['1','0']],a:[['2','1']]}});assert.equal(LIVE.fut.YUSDT,undefined);// delta 는 안 받음
 ON.bybit({topic:'orderbook.1.YUSDT',ts:7,type:'snapshot',data:{s:'YUSDT',b:[['1','5']],a:[['2','1']]}});assert.deepEqual(LIVE.fut.YUSDT,{b:1,a:2,t:7});
 ON.upbit({type:'ticker',code:'KRW-USDT',trade_price:1352,timestamp:9});assert.deepEqual(LIVE.rate,{v:1352,t:9});
 const now=1796719352000,bnb={coin:'BNB',perp_note:'바낸 BNB · 바빗 BNB · 게이트 BNB'};
-var D_BSC1208=[bnb,floki];
+var CUR=[bnb,floki];
 LIVE.rate={v:1352,t:now};LIVE.spot.BNB={a:608000,b:606500,t:now-1000};LIVE.fut.BNBUSDT={b:449.25,a:449.26,t:now};
 let g=gapOf(bnb,now);
 near(g.in,(608000/1352-449.25)/449.25*100);near(g.out,(606500/1352-449.26)/449.26*100);assert.equal(g.stale,false);

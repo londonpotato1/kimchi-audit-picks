@@ -3,7 +3,7 @@
 # requires-python = ">=3.13"
 # dependencies = []
 # ///
-"""정기실사 입출금 중지 구간 김프 실측 — 빗썸·업비트 각각. `--event=0630`(기본) / `--event=0331` / `--event=0930`.
+"""정기실사 입출금 중지 구간 김프 실측 — 빗썸·업비트 각각. `--event=0630`(기본) / `--event=0331` / `--event=0930` / `--event=1231`.
 `--event=0428` / `--event=0825`: 빗썸 BNB Smart Chain 입출금 중지 (빗썸만). 빗썸 전 종목을 같은 구간에 재므로
 BSC 가 아닌 종목(입출금 열림)이 같은 시간대 대조군이 된다.
 
@@ -46,6 +46,10 @@ AUDITS = {
     # 빗썸 공지 1654966 17:00~03:00 (10/1 03:00 완료) · 업비트 공지 6610 20:00~08:00 예정, 04:58 재개 완료
     "0930": {"bithumb": (dt.datetime(2026, 9, 30, 17, tzinfo=KST), dt.datetime(2026, 10, 1, 3, tzinfo=KST)),
              "upbit": (dt.datetime(2026, 9, 30, 20, tzinfo=KST), dt.datetime(2026, 10, 1, 3, tzinfo=KST))},
+    # 빗썸 공지 1656395 17:00~03:00 · 업비트 공지 6926 21:00~07:00 예정 → 06:00.
+    # 업비트가 더 일찍(늦게) 끝났으면 완료 공지 시각에서 한 시간 이상 앞 정시로 고친 뒤 잰다
+    "1231": {"bithumb": (dt.datetime(2026, 12, 31, 17, tzinfo=KST), dt.datetime(2027, 1, 1, 3, tzinfo=KST)),
+             "upbit": (dt.datetime(2026, 12, 31, 21, tzinfo=KST), dt.datetime(2027, 1, 1, 6, tzinfo=KST))},
     # 빗썸 공지 1652422 17:00~03:00 · 업비트 공지 6090 20:00~08:00 예정, 05:15 재개 완료
     "0331": {"bithumb": (dt.datetime(2026, 3, 31, 17, tzinfo=KST), dt.datetime(2026, 4, 1, 3, tzinfo=KST)),
              "upbit": (dt.datetime(2026, 3, 31, 20, tzinfo=KST), dt.datetime(2026, 4, 1, 4, tzinfo=KST))},
