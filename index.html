@@ -20,6 +20,7 @@ body{background:var(--bg);color:var(--tx);font-family:-apple-system,'Pretendard'
 .filters{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap;align-items:center}
 .filters label{font-size:12px;color:var(--tx2)}
 .filters select{background:var(--card);border:1px solid var(--line2);color:var(--tx);padding:5px 8px;border-radius:5px;font-size:12px}
+.filters input{background:var(--card);border:1px solid var(--tx3);color:var(--tx);padding:6px 10px;border-radius:5px;font-size:15px;width:210px}
 .filters button{padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;font-weight:600;border:1px solid var(--tx)}
 .filters .btn-go{background:var(--tx);color:var(--card)}.filters .btn-rst{background:var(--card);color:var(--tx2);border-color:var(--line2)}
 .count{font-size:13px;color:var(--tx2);margin-left:6px}
@@ -63,8 +64,8 @@ td .asof{cursor:help}
 .aud{display:none}body.audit .aud{display:table-cell}body.audit .nonaud{display:none}
 .bsc{display:none}body.bsctab .bsc{display:table-cell}body.bsctab .nonaud{display:none}
 .a12{display:none}body.a1231 .a12,body.a1231 .bsc:nth-child(-n+6){display:table-cell}.cn{font-size:16px;font-weight:700}
-/* 12/31 탭 = 고르는 데 필요한 칸만 (2026-12-31 사용자 시안 B): 점수·갭전력(16·17번째)과 갭 이력부터 끝(27번째~)은 숨김 */
-body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a1231 #colRow th:nth-child(n+27),body.a1231 #tb td:nth-child(16),body.a1231 #tb td:nth-child(17),body.a1231 #tb td:nth-child(n+27){display:none}
+/* 12/31 탭 = 고르는 데 필요한 칸만 (2026-12-31 사용자 시안 B): 점수·갭전력(16·17번째)과 갭일·평균갭(27·28), 역현선부터 끝(37번째~)은 숨김. 과거 실사 김프(29~36)는 보임 */
+body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a1231 #colRow th:nth-child(27),body.a1231 #colRow th:nth-child(28),body.a1231 #colRow th:nth-child(n+37),body.a1231 #tb td:nth-child(16),body.a1231 #tb td:nth-child(17),body.a1231 #tb td:nth-child(27),body.a1231 #tb td:nth-child(28),body.a1231 #tb td:nth-child(n+37){display:none}
 .r12{display:none}body.a1231r .r12{display:table-cell}
 </style><style id="grpSep"></style></head><body>
 <div class="container">
@@ -124,6 +125,7 @@ body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a12
 <div class="stat"><div class="stat-label">최고 점수</div><div class="stat-val" id="s6">80</div><div class="stat-sub" id="s6b">ZORA</div></div>
 </div>
 <div class="filters">
+<input id="fQ" type="search" placeholder="코인 검색 (MINA, 미나)" aria-label="코인 검색" autocomplete="off" spellcheck="false" oninput="render(F)">
 <label>갭전력:</label><select id="fGap"><option value="all">전체</option><option value="yes">있음</option><option value="no">없음(신규후보)</option></select>
 <label>MC:</label><select id="fMC"><option value="all">전체</option><option value="tiny">&lt;$30M</option><option value="small">$30-80M</option><option value="mid">$80-200M</option><option value="big">$200M+</option><option value="micro">극소($100K미만)</option></select>
 <label>점수:</label><select id="fScore"><option value="0">전체</option><option value="60">60+</option><option value="55">55+</option><option value="50">50+</option></select>
@@ -131,7 +133,7 @@ body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a12
 <label>고래보유:</label><select id="fWhale"><option value="0">전체</option><option value="50">50%+</option><option value="30">30%+</option></select>
 <label>내부가치:</label><select id="fIV"><option value="0">전체</option><option value="5">5억이하</option><option value="10">10억이하</option><option value="30">30억이하</option><option value="50">50억이하</option><option value="100">100억이하</option></select>
 <label>유통/MC:</label><select id="fRatio"><option value="0">전체</option><option value="10">10%+</option><option value="5">5%+</option></select>
-<label>정렬:</label><select id="fSort"><option value="score">펌핑예측순(v2)</option><option value="iv_mc">내부가치↑ MC↑</option><option value="mc_iv">MC↑ 내부가치↑</option><option value="mc">MC↑</option><option value="iv">내부가치↑</option><option value="cond" id="optCond">후보 조건 많은 순</option></select>
+<label>정렬:</label><select id="fSort"><option value="score">펌핑예측순(v2)</option><option value="iv_mc">내부가치↑ MC↑</option><option value="mc_iv">MC↑ 내부가치↑</option><option value="mc">MC↑</option><option value="iv">내부가치↑</option><option value="coin">코인 이름 A→Z</option><option value="cond" id="optCond">후보 조건 많은 순</option></select>
 <button class="btn-go" onclick="applyFilter()">적용</button>
 <button class="btn-rst" onclick="resetFilter()">초기화</button>
 <span class="count" id="cntL"></span>
@@ -145,7 +147,7 @@ body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a12
 <span>갭전력 O = 38일간 해외대비 2%+ 갭 이력 (3/31·6/30 실사 검증상 예측력 없음)</span>
 </div>
 <table><thead><tr id="grpRow"></tr><tr id="colRow">
-<th class="c" data-g="종목" style="width:28px">#</th><th data-g="종목">코인</th>
+<th class="c" data-g="종목" style="width:28px">#</th><th data-g="종목" onclick="sortBy(event,'coin')" title="누르면 알파벳순 A→Z, 다시 누르면 Z→A">코인▲</th>
 <th class="c bsc" data-g="종목" onclick="sortBy(event,'perp_n')" title="바이낸스·바이비트·Gate 에서 지금 거래 중인 USDT 무기한 (빌드 시점). 같은 티커라도 빗썸가와 0.8~1.25배 밖이면 다른 코인으로 보고 뺌. 없음 = 해외에서 공매도 헷지 불가. 9/30 정기실사 분석: 빗썸 김프 5%p↑ 비율이 무기한 없는 코인 30%·16%·7% (3/31·6/30·9/30) vs 있는 코인 8%·2%·2%. 지난 BSC 중지 두 번 모두 무기한 없던 BSC 코인은 XTER 하나 — 4/28 +0.8, 8/25 +6.3%p (유일한 5%p↑). 첫 클릭 = 없음 먼저.">해외 선물<small>USDT 무기한</small></th>
 <th class="c bsc" data-g="실시간 갭" title="갭 기준 선물 — 바이낸스 USDT 무기한, 없으면 바이비트 (갭대시보드 현선 선물 우선순위와 같음)">기준</th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_in')" title="진입갭 = (빗썸 매도1호가 ÷ 업비트 USDT 환율 − 선물 매수1호가) ÷ 선물 매수1호가. 갭대시보드 현선갭과 같은 식. + 초록 = 빗썸이 비쌈 · − 빨강 = 빗썸이 쌈 (갭대시보드와 같은 색 · |갭| 2·5·10% 넘을수록 크고 굵게) · 회색 = 멈춤: 빗썸 호가 180초 · 선물 호가 90초 · 업비트 환율 180초 넘게 새 시각 없음 (바이비트는 3초마다 다시 보내므로 회색이면 끊긴 것), 정렬에서 뒤로 · ±0.05% 이내 값도 회색 (멈춤이면 칸 툴팁에 '호가 멈춤')">진입갭▼<small>실시간</small></th><th class="r bsc" data-g="실시간 갭" onclick="sortBy(event,'gap_out')" title="정리갭 = (빗썸 매수1호가 ÷ 업비트 USDT 환율 − 선물 매도1호가) ÷ 선물 매도1호가">정리갭▼<small>실시간</small></th>
 <th class="c a12" data-g="12/31 후보 조건 (빗썸)" onclick="sortBy(event,'cond_n')" title="네 조건 중 해당 개수: 해외 선물 없음 · 24h 평균 김프 상위 10% · 과거 실사 5%p↑ 이력 · 24h +10%↑. 지난 실사 3번에서 빗썸 김프 5%p↑ 비율 0개 2.6% · 1개 9.2% · 2개 이상 22.6%">조건▼<small>4개 중</small></th><th class="r a12" data-g="12/31 후보 조건 (빗썸)" onclick="sortBy(event,'base24')" title="빌드 시점까지 24시간 평균 김프 (1시간봉, 해외 현물 바이낸스→Gate→바이비트). 굵게 = 상위 10%. ⚠ = ±15% 넘음: 이미 입출금이 막혔거나 이름만 같은 다른 코인">평균 김프▼<small>24시간</small></th><th class="r a12" data-g="12/31 후보 조건 (빗썸)" onclick="sortBy(event,'past_max')" title="지난 실사 3번 중 김프가 5%p 이상 튄 적이 있으면 그 최고값 (빗썸·업비트)">실사 이력▼<small>5%p↑ 최고</small></th><th class="r a12" data-g="12/31 후보 조건 (빗썸)" onclick="sortBy(event,'ret24')" title="빗썸 24시간 가격 변화. 굵게 = +10% 이상">24h 등락▼</th><th class="c a12" data-g="12/31 후보 조건 (빗썸)" onclick="sortBy(event,'bt_dep')" title="빗썸 입금 (빌드 시점). 막힘 = 지금 넣을 수 없음. 유의 = 거래유의종목">빗썸 입금</th><th class="r r12" data-g="12/31 실사 결과" onclick="sortBy(event,'a1231_bt')" title="12/31 실사 결과 — 빗썸 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">빗썸 김프▼</th><th class="r r12" data-g="12/31 실사 결과" onclick="sortBy(event,'a1231_up')" title="12/31 실사 결과 — 업비트 중지(21:00~) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">업비트 김프▼</th><th class="r r12" data-g="12/31 실사 결과" onclick="sortBy(event,'rev1231_bt')" title="12/31 실사 결과 — 빗썸 중지 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가">빗썸 역현선▲</th><th class="r r12" data-g="12/31 실사 결과" onclick="sortBy(event,'rev1231_up')" title="12/31 실사 결과 — 업비트 중지 중 최저 (국내 현물 − 해외 무기한) − 직전 24h 평균, 15분봉 종가">업비트 역현선▲</th>
@@ -163,7 +165,7 @@ body.a1231 #colRow th:nth-child(16),body.a1231 #colRow th:nth-child(17),body.a12
 <th class="r" data-g="갭 이력" onclick="sortBy(event,'gap_days')">갭일</th>
 <th class="r" data-g="갭 이력" onclick="sortBy(event,'avg_gap')">평균갭</th>
 <th class="r" data-g="과거 최대김프" onclick="sortBy(event,'prev_0930')">'25 9/30 실사▼</th>
-<th class="r" data-g="과거 최대김프" onclick="sortBy(event,'prev_max')">12/31 실사▼</th>
+<th class="r" data-g="과거 최대김프" onclick="sortBy(event,'prev_max')">'25 12/31 실사▼</th>
 <th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0331_bt')" title="3/31 실사 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가 (6/30·9/30 과 같은 방식)">3/31 빗썸▼</th>
 <th class="r nonaud" data-g="과거 최대김프" onclick="sortBy(event,'audit_0331')">3/31 실사▼</th>
 <th class="r aud" data-g="실사 중 Δ김프" onclick="sortBy(event,'a0630_bt')" title="6/30 실사 빗썸 입출금 중지(17:00~03:00) 중 최대 김프 − 직전 24h 평균, 15분봉 종가">6/30 빗썸▼</th>
@@ -227,7 +229,8 @@ return '<td class="c a12" title="'+escapeHtml(c)+'"><span class="'+(n?'cn t'+Mat
 function render(d){const t=document.getElementById('tb');t.replaceChildren();
 const rowsHtml=[];
 const asofN={};CUR.forEach(r=>{asofN[r.as_of||'']=(asofN[r.as_of||'']||0)+1});const common=Object.keys(asofN).sort((a,b)=>asofN[b]-asofN[a])[0]||'';// 탭 전체(필터 전) 대부분의 날짜 → 행 배지 대신 개수 옆에 한 번 (필터로 바뀌지 않게)
-d.forEach((r,i)=>{
+const q=document.getElementById('fQ').value.trim().toUpperCase();
+d.forEach((r,i)=>{if(q&&![r.coin,r.upbit_symbol,r.kor_name].some(s=>String(s||'').toUpperCase().includes(q)))return;
 const sc=!known(r.score)?'na':r.score>=70?'t1 em':r.score>=60?'t2 em':r.score>=50?'t3':'mu';
 const ml=!known(r.mc)?'—':r.mc<=0?'-':r.mc_fmt;
 const mcM=r.mc>0?Math.round(r.mc/1e6):null,mcT=mcM==null?'':mcM<10?' t1':mcM<50?' t2':mcM<100?' t3':mcM<300?'':' mu';// 색 구간은 화면 표시값 기준 ($9.7M 은 "$10M" 으로 보이므로 10M 구간)
@@ -284,31 +287,33 @@ deltaCell(r.bsc0825,r.bsc0825_max,r.bsc0825_time,r.bsc0825_src,r.bsc0825_pre,r.b
 revCell(r.revbsc0825,r.revbsc0825_min,r.revbsc0825_time,r.revbsc0825_src,'bsc')+
 '<td class="r nonaud"'+(r.freeze_0528!=null?' title="확실히 막힌 8h(5/28 19시~5/29 03시) 종가 최고김프 '+r.freeze_0528.toFixed(1)+'%. 재개일(5/29) 포함 시 '+(r.freeze_0528_f!=null?r.freeze_0528_f.toFixed(1):'?')+'%. baseline 대비 Δ'+(r.freeze_0528_d!=null?r.freeze_0528_d.toFixed(1):'?')+'%p"':'')+'>'+maxKimp(r.freeze_0528,4)+'</td>'+
 '<td class="r '+nc+'">'+(known(n)?ns:'<span class="na">—</span>')+'</td></tr>')});
-t.insertAdjacentHTML('beforeend',rowsHtml.join(''));
+t.insertAdjacentHTML('beforeend',rowsHtml.join('')||'<tr><td colspan="46">맞는 코인이 없습니다 (다른 필터를 걸었다면 초기화 후 다시 검색)</td></tr>');
 if(isBsc||isA1231)paintGaps();// 새로 그린 칸에 지금 갭 바로 채움
-document.getElementById('cntL').textContent=d.length+'개'+(common&&d.some(r=>r.as_of===common)?' · 지표 '+common.slice(5).replace('-','/')+' 기준':'');}
+document.getElementById('cntL').textContent=rowsHtml.length+'개'+(common&&d.some(r=>r.as_of===common)?' · 지표 '+common.slice(5).replace('-','/')+' 기준':'');}
 let sortKeys=[{key:'score',dir:-1}];
 function sortBy(e,k){
 const ev=e&&(e.shiftKey||e.metaKey);
 if(!ev){
 // 단일 클릭: 해당 컬럼만 정렬
 const old=sortKeys.find(s=>s.key===k);
-sortKeys=[{key:k,dir:old&&old.key===k?old.dir*-1:k.startsWith('rev')||k==='perp_n'?1:-1}];// 역현선은 첫 클릭 = 가장 벌어진(음수 큰) 순, 해외 선물은 없음(0) 먼저
+sortKeys=[{key:k,dir:old&&old.key===k?old.dir*-1:k.startsWith('rev')||k==='perp_n'||k==='coin'?1:-1}];// 역현선은 첫 클릭 = 가장 벌어진(음수 큰) 순, 해외 선물은 없음(0) 먼저
 }else{
 // Shift/Cmd+클릭: 복수 정렬 추가
 const idx=sortKeys.findIndex(s=>s.key===k);
 if(idx>=0){sortKeys[idx].dir*=-1}
-else{sortKeys.push({key:k,dir:-1})}
+else{sortKeys.push({key:k,dir:k==='coin'?1:-1})}
 if(sortKeys.length>3)sortKeys=sortKeys.slice(0,3);
 }
 F.sort((a,b)=>{
 for(const s of sortKeys){
+if(s.key==='coin'){const c=byCoin(a,b);if(c)return c*s.dir;continue}
 const av=s.key==='has_gap'?(a[s.key]?1:0):(a[s.key]||0);
 const bv=s.key==='has_gap'?(b[s.key]?1:0):(b[s.key]||0);
 if(a[s.key]==null&&b[s.key]!=null)return 1;if(a[s.key]!=null&&b[s.key]==null)return-1;
 if(av!==bv)return(av-bv)*s.dir}return 0});
 render(F);
 }
+const byCoin=(a,b)=>a.coin.localeCompare(b.coin,'en');
 const asc=(a,b)=>a==null?1:b==null?-1:a-b;
 const desc=(a,b)=>a==null?1:b==null?-1:b-a;
 function applyFilter(){const gap=document.getElementById('fGap').value,mc=document.getElementById('fMC').value,
@@ -328,11 +333,12 @@ if(st==='iv_mc'){F.sort((a,b)=>asc(a.internal_value,b.internal_value)||asc(a.mc,
 else if(st==='mc_iv'){F.sort((a,b)=>asc(a.mc,b.mc)||asc(a.internal_value,b.internal_value))}
 else if(st==='mc'){F.sort((a,b)=>asc(a.mc,b.mc))}
 else if(st==='iv'){F.sort((a,b)=>asc(a.internal_value,b.internal_value))}
+else if(st==='coin'){F.sort(byCoin)}
 else if(st==='cond'){F.sort(byCond)}
 else{F.sort((a,b)=>desc(a.score,b.score))}
 render(F)}
 const byCond=(a,b)=>desc(a.cond_n,b.cond_n)||desc(a.guard?null:a.base24,b.guard?null:b.base24);// 조건 많은 순, 같으면 평균 김프 큰 순
-function resetFilter(){['fGap','fMC','fScore','fBR','fWhale','fRatio','fIV','fSort'].forEach(id=>document.getElementById(id).selectedIndex=0);
+function resetFilter(){document.getElementById('fQ').value='';['fGap','fMC','fScore','fBR','fWhale','fRatio','fIV','fSort'].forEach(id=>document.getElementById(id).selectedIndex=0);
 const byMc=isAudit||isBsc;if(byMc)document.getElementById('fSort').value='mc';
 sortKeys=[byMc?{key:'mc',dir:1}:{key:'score',dir:-1}];
 F=[...CUR];F.sort(byMc?(a,b)=>asc(a.mc,b.mc):(a,b)=>desc(a.score,b.score));

@@ -185,10 +185,10 @@ def test_index_embeds_33_rows_and_wires_default_tab() -> None:
     assert '<tr><td>2026-04-28</td><td>09:00</td><td>11:30</td><td>16:36</td><td>17:10</td></tr>' in past
     head = html[html.index("<thead>"):html.index("</thead>")]
     assert head.count('class="r bsc"') == 7  # 실시간 진입·정리갭 · 유통량 변화 · 4/28·8/25 Δ김프·역현선
-    assert head.count('class="c bsc"') == 2 and "<th data-g=\"종목\">코인</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
+    assert head.count('class="c bsc"') == 2 and "코인▲</th>\n<th class=\"c bsc\" data-g=\"종목\" onclick=\"sortBy(event,'perp_n')\"" in head
     assert html.count(",'bsc')+") == 4 and "'<td class=\"r bsc\">'+dcH+'</td>'+" in html
     assert "asof+'</td>'+\n'<td class=\"c bsc\" title=\"'+escapeHtml(r.perp_note||'')+'\">'+pfH+'</td>'+" in html
-    assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 해외 선물 첫 클릭 = 없음 먼저
+    assert "k.startsWith('rev')||k==='perp_n'||k==='coin'?1:-1" in html  # 해외 선물 첫 클릭 = 없음 먼저
     assert all(isinstance(r["perp_n"], int) for r in rows)  # 빌드 시 33종 모두 대조됨
     # body 클래스가 칸 클래스(.bsc)와 같으면 .bsc{display:none} 이 body 를 숨겨 화면 전체가 빔
     assert ".bsc{display:none}body.bsctab .bsc{display:table-cell}body.bsctab .nonaud{display:none}" in html
@@ -246,7 +246,7 @@ def test_render_keeps_dates_tooltips_and_low_scores() -> None:
     render = html[html.index("function render(d)"):html.index("let sortKeys")] + html[html.index("const LIVE="):html.index("function startLive")]
     script = over.group(0) + "".join(p.group(0) for p in parts) + render + """
 const assert=require('node:assert/strict');
-const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
+const els={fQ:{value:''},tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
 var isBase=true,isBase28=false,isBnb28=false,isAudit=false,isBsc=false,isA1231=false;
 const opg={coin:'OPG',kor_name:'오픈',as_of:'2026-05-24',score:45,has_gap:false};
@@ -285,7 +285,7 @@ def test_render_tier_colors_and_exchange_brand_colors() -> None:
     render = html[html.index("function render(d)"):html.index("let sortKeys")] + html[html.index("const LIVE="):html.index("function startLive")]
     script = "".join(c.group(0) + "\n" for c in consts) + "".join(p.group(0) for p in parts) + render + """
 const assert=require('node:assert/strict');
-const els={tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
+const els={fQ:{value:''},tb:{replaceChildren(){},insertAdjacentHTML(_,h){this.html=h}},cntL:{textContent:''}};
 var document={getElementById:id=>els[id]};
 var isBase=false,isBase28=false,isBnb28=false,isAudit=false,isBsc=true,isA1231=false;
 const rows=[

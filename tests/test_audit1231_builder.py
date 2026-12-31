@@ -43,7 +43,13 @@ def test_index_tab_is_wired_and_cells_render() -> None:
     assert html.count("url(data:image/png;base64,") == 2 and 'aria-label="빗썸"' in html and 'aria-label="업비트"' in html  # 상장 거래소 로고
     # 시안 B: 숨기는 칸 번호가 머리글 순서와 맞는지 (칸을 더하면 여기서 걸림)
     ths = re.findall(r"<th [^>]*>([^<]*)", html[html.index('<tr id="colRow">'):html.index("</thead>")])
-    assert ths[15:17] == ["점수▼", "갭전력▼"] and ths[25:27] == ["고래거래", "갭일"] and "#tb td:nth-child(n+27){display:none}" in html
+    assert ths[15:17] == ["점수▼", "갭전력▼"] and ths[25:28] == ["고래거래", "갭일", "평균갭"]
+    # 과거 실사 김프 8칸은 보이고 (2026-12-31 사용자 선택: 맨 오른쪽), 역현선부터 끝까지 숨김
+    assert ths[28:36] == ["'25 9/30 실사▼", "'25 12/31 실사▼", "3/31 빗썸▼", "3/31 실사▼", "6/30 빗썸▼", "6/30 업비트▼", "9/30 빗썸▼", "9/30 업비트▼"] and ths[36] == "6/30 빗썸▲"
+    assert "#tb td:nth-child(27),body.a1231 #tb td:nth-child(28),body.a1231 #tb td:nth-child(n+37){display:none}" in html
+    # 코인 검색 · 알파벳 정렬
+    assert 'id="fQ" type="search"' in html and "[r.coin,r.upbit_symbol,r.kor_name].some(" in html and "getElementById('fQ').value='';" in html
+    assert "sortBy(event,'coin')" in html and '<option value="coin">' in html and "else if(st==='coin'){F.sort(byCoin)}" in html
     cells = re.search(r"function condCells\(r\)\{.*?</td>'\}\n", html, re.DOTALL).group(0)
     funcs = "".join(re.search(rf"function {n}\([^)]*\)\{{.*?\}}\n", html, re.DOTALL).group(0) for n in ("known", "escapeHtml"))
     script = funcs + cells + """

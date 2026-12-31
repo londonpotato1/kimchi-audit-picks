@@ -275,7 +275,7 @@ def test_index_audit_tab_is_wired() -> None:
     assert html.count("deltaCell(r.a0630_") == 2 and html.count("deltaCell(r.a0331_") == 1
     assert html.count("deltaCell(r.a0930_") == 2
     assert html.count("revCell(r.rev0630_") == 2 and html.count("revCell(r.rev0930_") == 2
-    assert "k.startsWith('rev')||k==='perp_n'?1:-1" in html  # 역현선 첫 클릭 = 음수 큰 순
+    assert "k.startsWith('rev')||k==='perp_n'||k==='coin'?1:-1" in html  # 역현선 첫 클릭 = 음수 큰 순
     assert "'<td class=\"r aud\">'+up+'</td>'" in html
     # 9/30·12/8 BSC 탭 기본 = 시총 작은 순 (3/31·6/30 백테스트에서 가장 안정)
     assert "const byMc=isAudit||isBsc;if(byMc)document.getElementById('fSort').value='mc';" in html
